@@ -151,4 +151,5 @@
     </plurals>
     <string name="player_renderer_crashed">The player stopped working. Try again.</string>
     <string name="player_page_unavailable">This title can\'t be played right now.</string>
+    <string name="app_function_description">Search NoFlix for movies and TV shows</string>
 </resources>

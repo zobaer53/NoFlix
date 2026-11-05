@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="NoFlix browses movies and TV shows from The Movie Database.
+    Use 'search' to find movies and TV shows by title."
+    appfn:displayDescription="@string/app_function_description" />
