@@ -44,6 +44,42 @@ fun parseStreamEpisode(url: String?): StreamEpisode? {
     )
 }
 
+/** What the player does with a stream-site page it is about to show. */
+sealed interface StreamPageAccess {
+    data object Allowed : StreamPageAccess
+
+    /** The site's own watch page: open the same title in the bare player at [url] instead. */
+    data class Redirect(val url: String) : StreamPageAccess
+
+    /** Any other page of the site (home, browse tabs, search, other titles): never shown. */
+    data object Blocked : StreamPageAccess
+}
+
+/**
+ * The player only shows the title it was opened for ([tmdbId]): its bare player (`/embed/…`)
+ * and, for a TV show, its show page to pick an episode. The site's watch page (`/watch/…`)
+ * wraps the same player in its own layout: its page-enter animation leaves a transform on a
+ * parent, so the full-screen (fixed) player frame sizes to the whole page instead of the screen
+ * and the video and controls end up below it, black or shifted down (#5; hidden when the system
+ * animations are off). So it is swapped for the bare player. Everything else on the site stays
+ * out of reach.
+ */
+fun streamPageAccess(url: String?, tmdbId: Int): StreamPageAccess {
+    val path = streamSitePath(url)?.trimEnd('/') ?: return StreamPageAccess.Blocked
+    EmbedPath.matchEntire(path)?.let { match ->
+        val id = match.groupValues[1].toIntOrNull()
+        return if (id == tmdbId) StreamPageAccess.Allowed else StreamPageAccess.Blocked
+    }
+    WatchPath.matchEntire(path)?.let { match ->
+        val id = match.groupValues[1].toIntOrNull()
+        if (id != tmdbId) return StreamPageAccess.Blocked
+        val query = url.orEmpty().substringAfter('?', "").substringBefore('#')
+        val embed = "$STREAM_BASE_URL/embed/$id${match.groupValues[2]}"
+        return StreamPageAccess.Redirect(if (query.isEmpty()) embed else "$embed?$query")
+    }
+    return if (path == "/tv/$tmdbId") StreamPageAccess.Allowed else StreamPageAccess.Blocked
+}
+
 /** Whether [url] is the show page of [tvShowId]. */
 fun isStreamShowUrl(url: String?, tvShowId: Int): Boolean =
     streamSitePath(url)?.trimEnd('/') == "/tv/$tvShowId"
@@ -68,4 +104,7 @@ internal fun streamSitePath(url: String?): String? {
 }
 
 private val UrlParts = Regex("""https?://([^/?#:]+)(?::\d+)?([^?#]*)(?:[?#].*)?""")
-private val EpisodePath = Regex("""/(?:watch|embed(?:/tv)?)/(\d+)/(\d+)/(\d+)/?""")
+// The bare player's routes: /embed/<id>, /embed/<id>/<s>/<e>, /embed/{movie,tv,series}/<id>[/<s>/<e>].
+private val EmbedPath = Regex("""/embed/(?:(?:movie|tv|series)/)?(\d+)(?:/\d+/\d+)?""")
+private val WatchPath = Regex("""/watch/(\d+)(/\d+/\d+)?""")
+private val EpisodePath =Regex("""/(?:watch|embed(?:/tv)?)/(\d+)/(\d+)/(\d+)/?""")
