@@ -2,6 +2,7 @@ package com.zobaer53.zedmovies.ui.webview
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.json.JSONObject
 
 /** Allowed origin rules for WebMessageListener and DocumentStartScript. */
 val STREAM_ALLOWED_ORIGIN_RULES = setOf(
@@ -26,6 +27,55 @@ const val STREAM_BRIDGE_NAME = "NoFlixBridge"
 //   now reads it from sessionStorage; localStorage is kept for older builds of the site.
 // - The top frame posts the site's resume data to the app whenever it changes. The player
 //   saves progress to localStorage, which the top frame posts via the bridge. Posts are coalesced to one a second.
+// - The top frame opens the site's watch-page links (/watch/<id>[/<s>/<e>], in-page route changes)
+//   in the bare player (/embed/…) instead. The watch page wraps the player in the site's own
+//   layout, where the player plays black or shifted down (#5, see streamPageAccess). The app checks the same
+//   rule for every URL (streamPageAccess) in case a route change gets past this.
+
+/**
+ * A JS function declaration, `nfxPlayerUrl(url)`: the bare-player path for a link to the site's
+ * watch page (`/watch/<id>[/<s>/<e>]`), or null for any other URL. It carries the resume position
+ * the watch page would hand its player (`?t=`, from the site's saved progress), so the site's
+ * "Continue" button still resumes. Only used on stream-site pages.
+ */
+internal val STREAM_PLAYER_URL_FUNCTION = """
+function nfxPlayerUrl(url) {
+  try {
+    var target = new URL(String(url), location.href);
+    var watch = target.pathname.match(/^\/watch\/(\d+)(?:\/(\d+)\/(\d+))?\/?$/);
+    if (!watch || target.origin !== location.origin) return null;
+    var params = new URLSearchParams(target.search);
+    if (!params.has('t')) {
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem('$STREAM_WATCH_PROGRESS_KEY') || '[]') || []; } catch (e) {}
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (!it || String(it.id) !== watch[1]) continue;
+        var same = watch[2]
+          ? it.mediaType === 'tv' && String(it.season) === watch[2] && String(it.episode) === watch[3]
+          : it.mediaType !== 'tv';
+        if (!same) continue;
+        var t = Math.floor(Number(it.timestamp) || 0);
+        if (!it.completed && t > 15) params.set('t', String(t));
+        break;
+      }
+    }
+    var query = params.toString();
+    return '/embed/' + watch[1] + (watch[2] ? '/' + watch[2] + '/' + watch[3] : '') + (query ? '?' + query : '');
+  } catch (e) {
+    return null;
+  }
+}
+"""
+
+/**
+ * JS run on a stream-site page that leaves it for the bare player of the watch page at [watchUrl],
+ * with its resume position, or for [fallback] when that can't be worked out.
+ */
+internal fun streamOpenPlayerScript(watchUrl: String, fallback: String, replace: Boolean): String =
+    "(function () {$STREAM_PLAYER_URL_FUNCTION location.${if (replace) "replace" else "assign"}(" +
+        "nfxPlayerUrl(${JSONObject.quote(watchUrl)}) || ${JSONObject.quote(fallback)}); })()"
+
 val STREAM_DOCUMENT_START_SCRIPT = """
 (function () {
   try {
@@ -37,6 +87,22 @@ val STREAM_DOCUMENT_START_SCRIPT = """
     }
   } catch (e) {}
   if (window.top !== window) return;
+  $STREAM_PLAYER_URL_FUNCTION
+  var leaving = false;
+  ['pushState', 'replaceState'].forEach(function (m) {
+    var original = history[m];
+    history[m] = function (state, title, url) {
+      // The router keeps rendering until the new page loads; ignore its history calls meanwhile.
+      if (leaving) return;
+      var embed = url != null ? nfxPlayerUrl(url) : null;
+      if (embed) {
+        leaving = true;
+        if (m === 'pushState') location.assign(embed); else location.replace(embed);
+        return;
+      }
+      return original.apply(this, arguments);
+    };
+  });
   var key = '$STREAM_WATCH_PROGRESS_KEY', last = null, timer = 0;
   function post() {
     timer = 0;
@@ -145,13 +211,15 @@ val STREAM_DOCUMENT_START_SCRIPT = """
 """
 
 // Hides the site's logo header, bottom menu bar and footer, the "Cast" and "More Like This"
-// sections, and the player menu's wallet items (the last two tagged nfx-hidden by the script below).
+// sections, the show page's "More like this" tab, and the player menu's wallet items (the last
+// three tagged nfx-hidden by the script below). The menu bar is a floating dock since the site's
+// late-2026 redesign (fixed, but no longer bottom-0); the app blocks the pages it leads to anyway.
 // On /watch/ and /embed/ pages the player is stretched over the whole viewport so the video plays
 // full screen. Tailwind's h-screen uses 100vh which collapses to 0 inside Compose-hosted WebViews,
 // so explicit 100% height and fixed inset pinning are required.
 private const val STREAM_PAGE_CSS = """
 header.sticky.top-0,
-nav.fixed.bottom-0,
+nav.fixed,
 #root footer,
 .nfx-hidden { display: none !important; }
 
@@ -214,6 +282,10 @@ val STREAM_PAGE_SCRIPT = """
       if (/^(Cast\b|More Like This)/i.test(h.textContent.trim())) {
         h.closest('section').classList.add('nfx-hidden');
       }
+    });
+    // Its recommendations lead to other titles, which the player doesn't open.
+    d.querySelectorAll('button').forEach(function (b) {
+      if (/^More like this$/i.test(b.textContent.trim())) b.classList.add('nfx-hidden');
     });
     d.querySelectorAll('[role="menuitem"]').forEach(function (item) {
       var label = item.querySelector('span');
