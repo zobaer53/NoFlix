@@ -11,7 +11,8 @@ import com.zobaer53.zedmovies.BuildConfig
 import io.github.edsuns.adfilter.AdFilter
 
 class MyWebClient(
-    private val onUrlChange: (String) -> Unit = {},
+    private val pageAccess: (String) -> StreamPageAccess = { StreamPageAccess.Allowed },
+    private val onUrlChange: (WebView, String) -> Unit = { _, _ -> },
     private val onPageLoaded: (WebView, String) -> Unit = { _, _ -> },
     private val onRendererGone: (WebView) -> Unit = {}
 ) : WebViewClient() {
@@ -29,12 +30,28 @@ class MyWebClient(
     }
 
     // The site's ad scripts send the whole page to other domains ("click-under" redirects on a
-    // tap). The player only ever needs the stream site, so top-level navigations elsewhere are
-    // dropped. The first loadUrl() doesn't come through here.
+    // tap). The player only ever needs the title it was opened for, so top-level navigations
+    // elsewhere are dropped, and the site's watch page is swapped for the bare player (see
+    // streamPageAccess). The site's in-page (pushState) route changes don't come through here:
+    // the URL-change callback handles those. The first loadUrl() doesn't either.
     override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
         if (request == null || !request.isForMainFrame) return false
         val url = request.url.toString()
-        if (isStreamSiteUrl(url)) return false
+        if (isStreamSiteUrl(url)) {
+            when (val access = pageAccess(url)) {
+                StreamPageAccess.Allowed -> return false
+                is StreamPageAccess.Redirect -> {
+                    // From a site page, go through its saved progress to keep the resume position.
+                    if (isStreamSiteUrl(view?.url)) {
+                        view?.evaluateJavascript(streamOpenPlayerScript(url, access.url, replace = false), null)
+                    } else {
+                        view?.loadUrl(access.url)
+                    }
+                    return true
+                }
+                StreamPageAccess.Blocked -> Unit
+            }
+        }
         if (BuildConfig.DEBUG) Log.d("NoFlixAdBlock", "blocked navigation to $url")
         return true
     }
@@ -53,7 +70,7 @@ class MyWebClient(
     }
 
     override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {
-        url?.let(onUrlChange)
+        if (view != null && url != null) onUrlChange(view, url)
     }
 
     // The renderer can die (a Chromium crash, or the system reclaiming its memory). Returning

@@ -74,6 +74,71 @@ class StreamRoutesTest {
     }
 
     @Test
+    fun `the player shows only the title it was opened for`() {
+        val allowed = listOf(
+            "$STREAM_BASE_URL/embed/1396",
+            "$STREAM_BASE_URL/embed/1396/2/3",
+            "$STREAM_BASE_URL/embed/1396/2/3/?t=120",
+            "$STREAM_BASE_URL/embed/tv/1396/2/3",
+            "$STREAM_BASE_URL/embed/series/1396/2/3",
+            "$STREAM_BASE_URL/embed/movie/1396",
+            "$STREAM_BASE_URL/tv/1396",
+            "$STREAM_BASE_URL/tv/1396/?season=2",
+            "https://www.framextv.xyz/embed/1396/1/1"
+        )
+        for (url in allowed) assertEquals(url, StreamPageAccess.Allowed, streamPageAccess(url, 1396))
+    }
+
+    @Test
+    fun `the site's own pages and other titles are blocked`() {
+        val blocked = listOf(
+            null,
+            "",
+            "about:blank",
+            STREAM_BASE_URL,
+            "$STREAM_BASE_URL/",
+            "$STREAM_BASE_URL/movies",
+            "$STREAM_BASE_URL/tv",
+            "$STREAM_BASE_URL/anime",
+            "$STREAM_BASE_URL/reels",
+            "$STREAM_BASE_URL/search?q=x",
+            "$STREAM_BASE_URL/my-list",
+            "$STREAM_BASE_URL/history",
+            "$STREAM_BASE_URL/404",
+            "$STREAM_BASE_URL/tv/13960",
+            "$STREAM_BASE_URL/tv/1396/extra",
+            "$STREAM_BASE_URL/movie/1396",
+            "$STREAM_BASE_URL/embed/550",
+            "$STREAM_BASE_URL/embed/550/1/1",
+            "$STREAM_BASE_URL/embed/anime/1396",
+            "$STREAM_BASE_URL/watch/550/1/1",
+            "$STREAM_BASE_URL/watch/anime/1396/1",
+            "https://example.com/embed/1396"
+        )
+        for (url in blocked) assertEquals(url, StreamPageAccess.Blocked, streamPageAccess(url, 1396))
+    }
+
+    @Test
+    fun `the site's watch page opens in the bare player`() {
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3"),
+            streamPageAccess("$STREAM_BASE_URL/watch/1396/2/3", 1396)
+        )
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3"),
+            streamPageAccess("https://www.framextv.xyz/watch/1396/2/3/", 1396)
+        )
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3?t=120"),
+            streamPageAccess("$STREAM_BASE_URL/watch/1396/2/3?t=120#x", 1396)
+        )
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/550"),
+            streamPageAccess("$STREAM_BASE_URL/watch/550", 550)
+        )
+    }
+
+    @Test
     fun `show page check ignores the selected season`() {
         assertTrue(isStreamShowUrl("$STREAM_BASE_URL/tv/1396", 1396))
         assertTrue(isStreamShowUrl("$STREAM_BASE_URL/tv/1396/?season=2", 1396))

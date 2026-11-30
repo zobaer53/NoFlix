@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.net.Uri
+import android.util.Log
 import android.view.View
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -34,6 +35,7 @@ import androidx.lifecycle.Observer
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.zobaer53.zedmovies.BuildConfig
 import com.zobaer53.zedmovies.R
 import io.github.edsuns.adfilter.AdFilter
 
@@ -43,6 +45,7 @@ import io.github.edsuns.adfilter.AdFilter
 @Composable
 fun VideoWebView(
     url: String,
+    tmdbId: Int,
     lifecycleOwner: LifecycleOwner,
     onEpisodeOpened: (StreamEpisode) -> Unit = {},
     onWatchProgress: (String) -> Unit = {}
@@ -55,6 +58,8 @@ fun VideoWebView(
     var customView by remember { mutableStateOf<View?>(null) }
     var customViewCallback by remember { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
     var pageUrl by remember { mutableStateOf(url) }
+    // Whether pageUrl has been shown, rather than only being the URL the player started with.
+    var pageShown by remember { mutableStateOf(false) }
     var clearHistoryOnShowPage by remember { mutableStateOf<Int?>(null) }
     var fileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     val currentOnEpisodeOpened by rememberUpdatedState(onEpisodeOpened)
@@ -103,6 +108,25 @@ fun VideoWebView(
         } else {
             clearHistoryOnShowPage = episode.tvShowId
             view.loadUrl(buildStreamShowUrl(episode.tvShowId, episode.season))
+        }
+    }
+
+    // A page the player doesn't show (see streamPageAccess) was opened in place, most likely
+    // through the site's own links: step back to the page before it. The history only lists the
+    // new entry after the URL-change callback, so this runs a frame later. With no page shown
+    // yet, the site sent the start page somewhere else, so there's nothing to play.
+    fun leaveBlockedPage(view: WebView, blockedUrl: String) {
+        if (BuildConfig.DEBUG) Log.d("NoFlixAdBlock", "blocked page $blockedUrl")
+        view.post {
+            if (webView !== view) return@post
+            when {
+                view.canGoBack() -> view.goBack()
+                pageShown -> view.loadUrl(pageUrl)
+                else -> activity?.let {
+                    Toast.makeText(it, R.string.player_page_unavailable, Toast.LENGTH_LONG).show()
+                    it.finish()
+                }
+            }
         }
     }
 
@@ -237,8 +261,26 @@ fun VideoWebView(
                     }
 
                     webViewClient = MyWebClient(
-                        onUrlChange = { newUrl ->
+                        pageAccess = { streamPageAccess(it, tmdbId) },
+                        onUrlChange = onUrlChange@{ view, newUrl ->
+                            when (val access = streamPageAccess(newUrl, tmdbId)) {
+                                StreamPageAccess.Allowed -> Unit
+                                // The document-start script turns the site's links to its watch
+                                // page into the bare player before they open; this catches any
+                                // that slip through, replacing the watch page in the history.
+                                is StreamPageAccess.Redirect -> {
+                                    view.evaluateJavascript(
+                                        streamOpenPlayerScript(newUrl, access.url, replace = true), null
+                                    )
+                                    return@onUrlChange
+                                }
+                                StreamPageAccess.Blocked -> {
+                                    leaveBlockedPage(view, newUrl)
+                                    return@onUrlChange
+                                }
+                            }
                             pageUrl = newUrl
+                            pageShown = true
                             updateOrientation()
                             parseStreamEpisode(newUrl)?.let { currentOnEpisodeOpened(it) }
                         },

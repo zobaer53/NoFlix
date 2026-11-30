@@ -60,6 +60,7 @@ class WebViewActivity : ComponentActivity()  {
                 streamUrl?.let { url ->
                     VideoWebView(
                         url = url,
+                        tmdbId = tmdbId,
                         lifecycleOwner = this,
                         onEpisodeOpened = viewModel::onEpisodeOpened,
                         onWatchProgress = viewModel::onSiteWatchProgress
