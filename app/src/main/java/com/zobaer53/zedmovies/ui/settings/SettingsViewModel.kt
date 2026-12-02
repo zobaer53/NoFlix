@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zobaer53.zedmovies.domain.model.settings.BackupResult
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
+import com.zobaer53.zedmovies.domain.repository.AppUpdateRepository
 import com.zobaer53.zedmovies.domain.repository.AppearanceRepository
 import com.zobaer53.zedmovies.domain.repository.BackupRepository
 import com.zobaer53.zedmovies.ui.smallcomponent.common.EventHandler
@@ -20,7 +21,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val appearanceRepository: AppearanceRepository,
-    private val backupRepository: BackupRepository
+    private val backupRepository: BackupRepository,
+    private val appUpdateRepository: AppUpdateRepository
 ) : ViewModel(), EventHandler<SettingsEvent> {
     private val _uiState = MutableStateFlow(
         SettingsUiState(language = AppLanguage.fromLanguageTags(currentLanguageTags()))
@@ -38,6 +40,11 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update { it.copy(backup = backup) }
             }
         }
+        viewModelScope.launch {
+            appUpdateRepository.state.collect { update ->
+                _uiState.update { it.copy(update = update) }
+            }
+        }
     }
 
     override fun onEvent(event: SettingsEvent) = when (event) {
@@ -51,6 +58,10 @@ class SettingsViewModel @Inject constructor(
         is SettingsEvent.SetAutoExport -> onSetAutoExport(event.enabled)
         SettingsEvent.ExportNow -> onExportNow()
         is SettingsEvent.Import -> onImport(event.fileUri)
+        SettingsEvent.CheckForUpdate -> onCheckForUpdate()
+        SettingsEvent.DownloadUpdate -> appUpdateRepository.downloadUpdate()
+        SettingsEvent.CancelDownload -> appUpdateRepository.cancelDownload()
+        SettingsEvent.RevalidateUpdate -> appUpdateRepository.revalidate()
         SettingsEvent.ClearMessage -> _uiState.update { it.copy(message = null) }
     }
 
@@ -77,6 +88,10 @@ class SettingsViewModel @Inject constructor(
             language.tag?.let(LocaleListCompat::forLanguageTags)
                 ?: LocaleListCompat.getEmptyLocaleList()
         )
+    }
+
+    private fun onCheckForUpdate() {
+        viewModelScope.launch { appUpdateRepository.checkForUpdate() }
     }
 
     private fun onSetExportFolder(treeUri: String) {

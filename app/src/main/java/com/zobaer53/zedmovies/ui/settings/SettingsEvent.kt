@@ -21,5 +21,15 @@ sealed interface SettingsEvent {
 
     data class Import(val fileUri: String) : SettingsEvent
 
+    /** The user asked, so a failure shows as an error (the startup check stays quiet). */
+    data object CheckForUpdate : SettingsEvent
+
+    data object DownloadUpdate : SettingsEvent
+
+    data object CancelDownload : SettingsEvent
+
+    /** Checks that a downloaded APK is still cached (Android may empty the cache directory). */
+    data object RevalidateUpdate : SettingsEvent
+
     data object ClearMessage : SettingsEvent
 }

@@ -217,5 +217,30 @@
     <string name="settings_version">Versión</string>
     <string name="settings_build">Compilación %1$d</string>
     <string name="settings_tmdb_notice">Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</string>
+    <!-- App updates: the newest GitHub release, its APK download and Android's installer. -->
+    <string name="update_app_updates">Actualizaciones de la app</string>
+    <string name="update_check_for_updates">Buscar actualizaciones</string>
+    <string name="update_up_to_date">Todo al día</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_available">Actualización disponible · v%1$s</string>
+    <string name="update_available_with_size">Actualización disponible · v%1$s · %2$s</string>
+    <string name="update_download">Descargar</string>
+    <string name="update_downloading">Descargando… %1$d%%</string>
+    <string name="update_downloading_unknown">Descargando…</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_ready_to_install">Lista para instalar · v%1$s</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_error_offline">Sin conexión a internet. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="update_error_rate_limited">GitHub está limitando las comprobaciones de actualizaciones ahora mismo. Inténtalo más tarde.</string>
+    <string name="update_error_not_found">Todavía no hay versiones publicadas.</string>
+    <string name="update_error_server">No se pudo conectar con GitHub. Inténtalo más tarde.</string>
+    <string name="update_error_invalid_release">La última versión no tiene un APK que esta app pueda instalar.</string>
+    <string name="update_error_download">La descarga falló. Inténtalo de nuevo.</string>
+    <string name="update_error_storage">No hay espacio libre suficiente para la descarga.</string>
+    <string name="update_install_permission">Permite que NoFlix instale apps y vuelve a tocar Instalar.</string>
+    <string name="update_install_settings_unavailable">No se pudieron abrir los ajustes de instalación. Permite \"instalar apps desconocidas\" para NoFlix en los ajustes de Android y vuelve a tocar Instalar.</string>
+    <string name="update_no_installer">No se encontró ningún instalador de paquetes en este dispositivo.</string>
+    <string name="update_download_missing">El archivo descargado ya no está. Descárgalo de nuevo.</string>
+    <string name="update_badge">Actualización disponible</string>
     <string name="bug_report_template">¿Qué pasó?\n\n\nPasos para reproducirlo:\n1.\n2.\n3.</string>
 </resources>

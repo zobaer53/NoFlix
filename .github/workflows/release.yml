@@ -2,10 +2,10 @@
 # requests) and publishes it as a GitHub release.
 #
 # Versioning: the next version is the latest X.Y.Z tag with the patch number
-# bumped (2.1.0 -> 2.1.1). To start a new minor/major line, raise versionName in
-# app/build.gradle above the latest tag (e.g. "2.2.0") and that version is used
-# as is. versionCode is derived from the version (X*10000 + Y*100 + Z), so it
-# always increases and installs update over older releases.
+# bumped (2.1.0 -> 2.1.1). To start a new minor/major line, raise versionFloor
+# in app/build.gradle above the latest tag (e.g. "2.2.0") and that version is
+# used as is. versionCode is derived from the version (X*10000 + Y*100 + Z), so
+# it always increases and installs update over older releases.
 #
 # Required repository secrets: API_KEY, STREAM_BASE_URL, RELEASE_KEYSTORE_BASE64,
 # RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.

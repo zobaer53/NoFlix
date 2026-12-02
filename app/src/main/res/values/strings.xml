@@ -206,6 +206,31 @@
     <string name="settings_version">Version</string>
     <string name="settings_build">Build %1$d</string>
     <string name="settings_tmdb_notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <!-- App updates: the newest GitHub release, its APK download and Android's installer. -->
+    <string name="update_app_updates">App updates</string>
+    <string name="update_check_for_updates">Check for updates</string>
+    <string name="update_up_to_date">Up to date</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_available">Update available · v%1$s</string>
+    <string name="update_available_with_size">Update available · v%1$s · %2$s</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_downloading_unknown">Downloading…</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_ready_to_install">Ready to install · v%1$s</string>
+    <string name="update_install">Install</string>
+    <string name="update_error_offline">No internet connection. Check your connection and try again.</string>
+    <string name="update_error_rate_limited">GitHub is limiting update checks right now. Try again later.</string>
+    <string name="update_error_not_found">No releases published yet.</string>
+    <string name="update_error_server">Couldn\'t reach GitHub. Try again later.</string>
+    <string name="update_error_invalid_release">The latest release has no APK this app can install.</string>
+    <string name="update_error_download">The download failed. Try again.</string>
+    <string name="update_error_storage">Not enough free storage for the download.</string>
+    <string name="update_install_permission">Allow NoFlix to install apps, then tap Install again.</string>
+    <string name="update_install_settings_unavailable">Couldn\'t open the install settings. Allow \"install unknown apps\" for NoFlix in Android settings, then tap Install again.</string>
+    <string name="update_no_installer">No package installer found on this device.</string>
+    <string name="update_download_missing">The downloaded file is gone. Download it again.</string>
+    <string name="update_badge">Update available</string>
     <string name="bug_report_template">What happened?\n\n\nSteps to reproduce:\n1.\n2.\n3.</string>
     <!-- Language names in their own language, never translated. -->
     <string name="language_native_english" translatable="false">English</string>

@@ -41,8 +41,10 @@ import com.zobaer53.zedmovies.domain.model.settings.AppearanceSettings
 import com.zobaer53.zedmovies.domain.model.settings.BackupResult
 import com.zobaer53.zedmovies.domain.model.settings.BackupStatus
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
+import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import com.zobaer53.zedmovies.ui.designsystem.theme.AppBackgrounds
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
+import com.zobaer53.zedmovies.ui.settings.component.AppUpdateItem
 import com.zobaer53.zedmovies.ui.settings.component.BackgroundPicker
 import com.zobaer53.zedmovies.ui.settings.component.SettingsChevron
 import com.zobaer53.zedmovies.ui.settings.component.SettingsDivider
@@ -147,7 +149,14 @@ private fun SettingsScreen(
             SupportSection(onShowMessage = onShowMessage)
         }
         item(key = "about") {
-            AboutSection()
+            AboutSection(
+                update = uiState.update,
+                onCheckForUpdates = { onEvent(SettingsEvent.CheckForUpdate) },
+                onDownload = { onEvent(SettingsEvent.DownloadUpdate) },
+                onCancelDownload = { onEvent(SettingsEvent.CancelDownload) },
+                onRevalidate = { onEvent(SettingsEvent.RevalidateUpdate) },
+                onShowMessage = onShowMessage
+            )
         }
     }
 }
@@ -350,7 +359,14 @@ private fun SupportSection(onShowMessage: (String) -> Unit) {
 }
 
 @Composable
-private fun AboutSection() {
+private fun AboutSection(
+    update: AppUpdateState,
+    onCheckForUpdates: () -> Unit,
+    onDownload: () -> Unit,
+    onCancelDownload: () -> Unit,
+    onRevalidate: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
     SettingsSection(title = stringResource(id = R.string.settings_section_about)) {
         SettingsItem(
             iconResourceId = R.drawable.ic_settings_info,
@@ -371,6 +387,15 @@ private fun AboutSection() {
                     )
                 }
             }
+        )
+        SettingsDivider()
+        AppUpdateItem(
+            state = update,
+            onCheckForUpdates = onCheckForUpdates,
+            onDownload = onDownload,
+            onCancelDownload = onCancelDownload,
+            onRevalidate = onRevalidate,
+            onShowMessage = onShowMessage
         )
     }
 }

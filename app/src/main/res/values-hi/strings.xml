@@ -213,5 +213,30 @@
     <string name="settings_version">वर्ज़न</string>
     <string name="settings_build">बिल्ड %1$d</string>
     <string name="settings_tmdb_notice">यह प्रॉडक्ट TMDB API का इस्तेमाल करता है, लेकिन TMDB इसका समर्थन या प्रमाणन नहीं करता।</string>
+    <!-- App updates: the newest GitHub release, its APK download and Android's installer. -->
+    <string name="update_app_updates">ऐप अपडेट</string>
+    <string name="update_check_for_updates">अपडेट जाँचें</string>
+    <string name="update_up_to_date">नवीनतम है</string>
+    <string name="update_checking">अपडेट जाँचे जा रहे हैं…</string>
+    <string name="update_available">अपडेट उपलब्ध · v%1$s</string>
+    <string name="update_available_with_size">अपडेट उपलब्ध · v%1$s · %2$s</string>
+    <string name="update_download">डाउनलोड करें</string>
+    <string name="update_downloading">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="update_downloading_unknown">डाउनलोड हो रहा है…</string>
+    <string name="update_cancel">रद्द करें</string>
+    <string name="update_ready_to_install">इंस्टॉल के लिए तैयार · v%1$s</string>
+    <string name="update_install">इंस्टॉल करें</string>
+    <string name="update_error_offline">इंटरनेट कनेक्शन नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।</string>
+    <string name="update_error_rate_limited">GitHub अभी अपडेट जाँचने की संख्या सीमित कर रहा है। थोड़ी देर बाद कोशिश करें।</string>
+    <string name="update_error_not_found">अभी तक कोई रिलीज़ पब्लिश नहीं हुई है।</string>
+    <string name="update_error_server">GitHub से संपर्क नहीं हो सका। बाद में कोशिश करें।</string>
+    <string name="update_error_invalid_release">नवीनतम रिलीज़ में ऐसा APK नहीं है जिसे यह ऐप इंस्टॉल कर सके।</string>
+    <string name="update_error_download">डाउनलोड विफल रहा। फिर कोशिश करें।</string>
+    <string name="update_error_storage">डाउनलोड के लिए पर्याप्त खाली स्टोरेज नहीं है।</string>
+    <string name="update_install_permission">NoFlix को ऐप इंस्टॉल करने की अनुमति दें, फिर इंस्टॉल करें दोबारा दबाएँ।</string>
+    <string name="update_install_settings_unavailable">इंस्टॉल सेटिंग्स नहीं खुल सकीं। Android सेटिंग्स में NoFlix के लिए \"अज्ञात ऐप इंस्टॉल करें\" चालू करें, फिर इंस्टॉल करें दोबारा दबाएँ।</string>
+    <string name="update_no_installer">इस डिवाइस पर कोई पैकेज इंस्टॉलर नहीं मिला।</string>
+    <string name="update_download_missing">डाउनलोड की गई फ़ाइल मौजूद नहीं है। इसे दोबारा डाउनलोड करें।</string>
+    <string name="update_badge">अपडेट उपलब्ध</string>
     <string name="bug_report_template">क्या हुआ?\n\n\nदोबारा ऐसा करने के चरण:\n1.\n2.\n3.</string>
 </resources>
