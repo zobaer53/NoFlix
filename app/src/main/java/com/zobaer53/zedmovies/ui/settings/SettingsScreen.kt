@@ -93,7 +93,7 @@ private fun SettingsScreen(
         }
     }
 
-    val darkTheme = isAppInDarkTheme(uiState.appearance.themeMode)
+    val darkTheme = zedMoviesTheme.isDark
 
     // No opaque surface: the app-wide background shows around the section cards.
     LazyColumn(

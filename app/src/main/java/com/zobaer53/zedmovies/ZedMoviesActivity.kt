@@ -8,12 +8,14 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.zobaer53.zedmovies.domain.repository.AppearanceRepository
+import com.zobaer53.zedmovies.ui.AppearanceViewModel
 import com.zobaer53.zedmovies.domain.repository.ContentLanguageRepository
 import com.zobaer53.zedmovies.ui.settings.asNightMode
 import com.zobaer53.zedmovies.ui.settings.tmdbContentLanguage
@@ -34,8 +36,12 @@ class zedMoviesActivity : AppCompatActivity() {
     @Inject
     lateinit var contentLanguageRepository: ContentLanguageRepository
 
+    // Same instance as zedMoviesApp's hiltViewModel(): keeps the splash up until the theme and
+    // background are known, so a forced light/dark choice never flashes the other one first.
+    private val appearanceViewModel: AppearanceViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        installSplashScreen().setKeepOnScreenCondition { appearanceViewModel.settings.value == null }
         // Before super.onCreate, so a light/dark choice applies without recreating the activity.
         // AppCompat doesn't persist it and the repository isn't injected yet: use the last value.
         AppCompatDelegate.setDefaultNightMode(
