@@ -11,7 +11,7 @@ data class NetworkGenre(
     val id: Int,
 
     @SerialName(Constants.Fields.NAME)
-    val name: String
+    val name: String = ""
 )
 
 enum class NetworkGenreWithId(val genreName: String, val id: Int) {

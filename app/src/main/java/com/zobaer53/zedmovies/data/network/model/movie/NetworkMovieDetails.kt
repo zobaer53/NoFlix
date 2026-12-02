@@ -17,72 +17,72 @@ data class NetworkMovieDetails(
     val id: Int,
 
     @SerialName(Constants.Fields.ADULT)
-    val adult: Boolean,
+    val adult: Boolean = false,
 
     @SerialName(Constants.Fields.BACKDROP_PATH)
-    val backdropPath: String?,
+    val backdropPath: String? = null,
 
 
     @SerialName(Constants.Fields.BUDGET)
-    val budget: Int,
+    val budget: Int = 0,
 
     @SerialName(Constants.Fields.GENRES)
-    val genres: List<NetworkGenre>,
+    val genres: List<NetworkGenre> = emptyList(),
 
     @SerialName(Constants.Fields.HOMEPAGE)
-    val homepage: String?,
+    val homepage: String? = null,
 
     @SerialName(Constants.Fields.IMDB_ID)
-    val imdbId: String?,
+    val imdbId: String? = null,
 
     @SerialName(Constants.Fields.ORIGINAL_LANGUAGE)
-    val originalLanguage: String,
+    val originalLanguage: String = "",
 
     @SerialName(Constants.Fields.ORIGINAL_TITLE)
-    val originalTitle: String,
+    val originalTitle: String = "",
 
     @SerialName(Constants.Fields.OVERVIEW)
-    val overview: String,
+    val overview: String = "",
 
     @SerialName(Constants.Fields.POPULARITY)
-    val popularity: Double,
+    val popularity: Double = 0.0,
 
     @SerialName(Constants.Fields.POSTER_PATH)
-    val posterPath: String?,
+    val posterPath: String? = null,
 
 
 
     @Serializable(LocalDateSerializer::class)
     @SerialName(Constants.Fields.RELEASE_DATE)
-    val releaseDate: LocalDate?,
+    val releaseDate: LocalDate? = null,
 
     @SerialName(Constants.Fields.REVENUE)
-    val revenue: Long,
+    val revenue: Long = 0L,
 
     @SerialName(Constants.Fields.RUNTIME)
-    val runtime: Int?,
+    val runtime: Int? = null,
 
 
     @SerialName(Constants.Fields.STATUS)
-    val status: String,
+    val status: String = "",
 
     @SerialName(Constants.Fields.TAGLINE)
-    val tagline: String?,
+    val tagline: String? = null,
 
     @SerialName(Constants.Fields.TITLE)
     val title: String,
 
     @SerialName(Constants.Fields.VIDEO)
-    val video: Boolean,
+    val video: Boolean = false,
 
     @SerialName(Constants.Fields.VOTE_AVERAGE)
-    val voteAverage: Double,
+    val voteAverage: Double = 0.0,
 
     @SerialName(Constants.Fields.VOTE_COUNT)
-    val voteCount: Int,
+    val voteCount: Int = 0,
 
     @SerialName(Constants.Fields.CREDITS)
-    val credits: NetworkCredits,
+    val credits: NetworkCredits = NetworkCredits(),
 
     @SerialName(Constants.Fields.VIDEOS)
     val videos: NetworkVideos? = null
