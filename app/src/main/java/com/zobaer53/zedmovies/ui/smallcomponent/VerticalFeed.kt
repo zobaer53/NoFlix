@@ -1,6 +1,7 @@
 package com.zobaer53.zedmovies.ui.smallcomponent
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,8 @@ internal fun VerticalFeedItem(
             .fillMaxWidth()
             .height(VerticalFeedItemHeight)
             .clip(shape)
+            // A translucent card, so the text beside the poster reads on the app background.
+            .background(zedMoviesTheme.colors.primary.copy(alpha = VerticalFeedItemSurfaceAlpha))
             .then(if (isPlaceholder) Modifier else Modifier.clickable(onClick = onClick)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(zedMoviesTheme.spacing.medium)
@@ -89,7 +92,16 @@ internal fun VerticalFeedItem(
                     )
             )
         }
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    top = zedMoviesTheme.spacing.small,
+                    end = zedMoviesTheme.spacing.medium,
+                    bottom = zedMoviesTheme.spacing.small
+                ),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
             Text(
                 modifier = if (isPlaceholder) {
                     Modifier
@@ -205,6 +217,7 @@ private fun VerticalFeedItemIconAndTextPlaceholder(
     )
 }
 
+private const val VerticalFeedItemSurfaceAlpha = 0.6f
 private val VerticalFeedItemHeight = 147.dp
 private val VerticalFeedItemPosterWidth = 112.dp
 private val VerticalFeedItemIconSize = 18.dp

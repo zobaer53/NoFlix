@@ -37,7 +37,7 @@ fun MediaTabPager(
     tvShowsTabContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
-    backgroundColor: Color = zedMoviesTheme.colors.primary,
+    backgroundColor: Color = Color.Transparent,
     selectedContentColor: Color = zedMoviesTheme.colors.accent,
     unselectedContentColor: Color = zedMoviesTheme.colors.textPrimary
 ) {

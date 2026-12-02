@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zobaer53.zedmovies.ui.designsystem.component.ZedMoviesSwipeRefresh
@@ -116,7 +118,12 @@ private fun DetailsContent(
     onWishlistTvShowClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier) {
+    // Transparent: below its backdrop the app background shows.
+    Surface(
+        modifier = modifier,
+        color = Color.Transparent,
+        contentColor = zedMoviesTheme.colors.textPrimary
+    ) {
         when (uiState.mediaType) {
             is MediaType.Details.Movie -> {
                 if (uiState.movie == null) {
@@ -164,6 +171,7 @@ private fun ErrorContent(
 ) {
     Scaffold(
         modifier = modifier,
+        containerColor = Color.Transparent,
         topBar = {
             zedMoviesTopAppBar(
                 title = {},
