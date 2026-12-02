@@ -218,6 +218,7 @@
     <string name="update_available_with_size">有可用更新 · v%1$s · %2$s</string>
     <string name="update_download">下载</string>
     <string name="update_downloading">正在下载… %1$d%%</string>
+    <string name="update_downloading_unknown">正在下载…</string>
     <string name="update_cancel">取消</string>
     <string name="update_ready_to_install">可以安装 · v%1$s</string>
     <string name="update_install">安装</string>
@@ -231,6 +232,7 @@
     <string name="update_install_permission">请允许 NoFlix 安装应用，然后再次点击“安装”。</string>
     <string name="update_install_settings_unavailable">无法打开安装设置。请在 Android 设置中为 NoFlix 开启“安装未知应用”，然后再次点击“安装”。</string>
     <string name="update_no_installer">在此设备上找不到软件包安装程序。</string>
+    <string name="update_download_missing">下载的文件已不存在，请重新下载。</string>
     <string name="update_badge">有可用更新</string>
     <string name="bug_report_template">发生了什么？\n\n\n重现步骤：\n1.\n2.\n3.</string>
 </resources>

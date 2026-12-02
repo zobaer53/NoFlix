@@ -1,6 +1,5 @@
 package com.zobaer53.zedmovies.data.repository
 
-import android.content.Context
 import com.zobaer53.zedmovies.BuildConfig
 import com.zobaer53.zedmovies.data.common.dispatcher.Dispatcher
 import com.zobaer53.zedmovies.data.common.dispatcher.zedMoviesDispatchers.IO
@@ -13,7 +12,6 @@ import com.zobaer53.zedmovies.domain.model.update.AppUpdateError
 import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import com.zobaer53.zedmovies.domain.model.update.AppVersion
 import com.zobaer53.zedmovies.domain.repository.AppUpdateRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -23,9 +21,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -42,20 +43,31 @@ import retrofit2.HttpException
  */
 @Singleton
 class AppUpdateRepositoryImpl @Inject constructor(
-    @ApplicationContext context: Context,
+    private val cache: UpdateCache,
     private val gitHubApi: GitHubApi,
     @Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher
 ) : AppUpdateRepository {
 
-    private val cache = UpdateCache(File(context.cacheDir, UpdateCache.DIRECTORY_NAME))
     private val scope = CoroutineScope(SupervisorJob() + ioDispatcher)
     private val checkMutex = Mutex()
+
+    /**
+     * Downloads are serialized: a cancelled download is still deleting its partial file for a
+     * moment, and a second one must not write to the same `.tmp` file meanwhile.
+     */
+    private val downloadMutex = Mutex()
+
+    /** Guards [downloadJob]; the UI thread starts and cancels downloads from several call sites. */
+    private val downloadLock = Any()
     private var downloadJob: Job? = null
 
     private val _state = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     override val state: StateFlow<AppUpdateState> = _state.asStateFlow()
 
     override suspend fun checkForUpdate(quiet: Boolean) {
+        // A check never touches a download: it would replace the progress with Checking/Idle and
+        // its cache cleanup would delete the file the download is writing.
+        if (isDownloading()) return
         // A second check (startup and a tap, say) would only repeat the same request.
         if (!checkMutex.tryLock()) return
         try {
@@ -66,29 +78,72 @@ class AppUpdateRepositoryImpl @Inject constructor(
     }
 
     override fun downloadUpdate() {
-        if (downloadJob?.isActive == true) return
+        if (isDownloading()) return
         val release = when (val current = _state.value) {
             is AppUpdateState.Available -> current.release
+            // A cancelled download that is still cleaning up after itself.
+            is AppUpdateState.Downloading -> current.release
             // The download failed before and the user tapped Retry on that error.
             is AppUpdateState.Error -> current.release ?: return
             else -> return
         }
-        downloadJob = scope.launch { download(release) }
+        startDownload(release)
+    }
+
+    /**
+     * Starts downloading [release]: [downloadUpdate] hands it the release the check found, and a
+     * JVM test hands it one served from a local HTTP server.
+     */
+    internal fun startDownload(release: AppRelease) {
+        synchronized(downloadLock) {
+            if (downloadJob?.isActive == true) return
+            val job = scope.launch { download(release) }
+            downloadJob = job
+            // Cleared only by the job it belongs to: a newer download may already have replaced it.
+            job.invokeOnCompletion {
+                synchronized(downloadLock) {
+                    if (downloadJob === job) downloadJob = null
+                }
+            }
+        }
     }
 
     override fun cancelDownload() {
-        downloadJob?.cancel()
-        downloadJob = null
+        val job = synchronized(downloadLock) { downloadJob }
+        job?.cancel()
+        // Flip the UI right away instead of waiting for the socket to close; the download itself
+        // then deletes its partial file and repeats the same state.
+        val current = _state.value
+        if (current is AppUpdateState.Downloading) {
+            _state.value = updateStateFor(current.release, cache)
+        }
     }
 
+    override fun revalidate() {
+        val ready = _state.value as? AppUpdateState.ReadyToInstall ?: return
+        // Android may empty the cache directory: offer the download again instead of handing the
+        // installer a file that isn't there.
+        if (cache.cachedApk(ready.release) == null) {
+            _state.value = AppUpdateState.Available(ready.release)
+        }
+    }
+
+    private fun isDownloading(): Boolean =
+        synchronized(downloadLock) { downloadJob?.isActive == true }
+
     private suspend fun runCheck(quiet: Boolean) {
+        // The download may have started while this check was waiting for the dispatcher.
+        if (isDownloading()) return
+        val previous = _state.value
         _state.value = AppUpdateState.Checking
         val release = try {
             gitHubApi.releaseService.getLatestRelease().asAppRelease()
         } catch (cancellation: CancellationException) {
+            _state.value = previous
             throw cancellation
         } catch (error: Exception) {
-            _state.value = error.asCheckState(quiet)
+            // A downloaded APK that is still cached outlives a failed check: keep Install there.
+            _state.value = previous.installableOrNull() ?: error.asCheckState(quiet)
             return
         }
 
@@ -97,6 +152,7 @@ class AppUpdateRepositoryImpl @Inject constructor(
         // Older downloads (and half-written files) have no use once a newer version is here.
         cache.cleanup(newerRelease)
         _state.value = when {
+            // A cached APK for the latest release stays ReadyToInstall instead of Download.
             release != null -> updateStateFor(newerRelease, cache)
             quiet -> AppUpdateState.Idle
             else -> AppUpdateState.Error(AppUpdateError.INVALID_RELEASE)
@@ -104,55 +160,85 @@ class AppUpdateRepositoryImpl @Inject constructor(
     }
 
     private suspend fun download(release: AppRelease) {
-        val tempFile = cache.tempFile(release)
+        downloadMutex.lock()
         try {
-            cache.prepareDownload(release)
-            _state.value = AppUpdateState.Downloading(release, 0f, 0, release.assetSize)
-            downloadTo(release, tempFile)
-            if (release.assetSize > 0 && tempFile.length() != release.assetSize) {
-                throw IOException("Downloaded ${tempFile.length()} bytes, expected ${release.assetSize}")
+            val tempFile = cache.tempFile(release)
+            try {
+                cache.prepareDownload(release)
+                _state.value = AppUpdateState.Downloading(release, 0f, 0, release.assetSize)
+                downloadTo(release, tempFile)
+                if (release.assetSize > 0 && tempFile.length() != release.assetSize) {
+                    throw IOException("Downloaded ${tempFile.length()} bytes, expected ${release.assetSize}")
+                }
+                _state.value = AppUpdateState.ReadyToInstall(release, cache.promote(release, tempFile))
+            } catch (error: Exception) {
+                // Cancelling the call closes its socket, so a read in flight fails with an
+                // IOException: that is the user's Cancel, not a failed download.
+                val cancelled = error is CancellationException || !currentCoroutineContext().isActive
+                tempFile.delete()
+                if (cancelled) {
+                    _state.value = updateStateFor(release, cache)
+                    throw error as? CancellationException ?: CancellationException("Download cancelled")
+                }
+                _state.value = AppUpdateState.Error(error.asDownloadError(), release)
             }
-            _state.value = AppUpdateState.ReadyToInstall(release, cache.promote(release, tempFile))
-        } catch (cancellation: CancellationException) {
-            tempFile.delete()
-            _state.value = updateStateFor(release, cache)
-            throw cancellation
-        } catch (error: Exception) {
-            tempFile.delete()
-            _state.value = AppUpdateState.Error(error.asDownloadError(), release)
+        } finally {
+            downloadMutex.unlock()
         }
     }
 
-    private fun downloadTo(release: AppRelease, targetFile: File) {
+    private suspend fun downloadTo(release: AppRelease, targetFile: File) {
         val request = Request.Builder().url(release.assetUrl).build()
-        gitHubApi.client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("GitHub answered ${response.code}")
-            val body = response.body ?: throw IOException("The response had no APK data")
-            val totalBytes = body.contentLength().takeIf { it > 0 } ?: release.assetSize
-            reportProgress(release, 0, totalBytes)
+        val call = gitHubApi.client.newCall(request)
+        // Cancelling the job cancels the call too: a blocking read would otherwise keep the job
+        // writing to the .tmp file until the whole APK had arrived.
+        val onCompletion = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
+            if (cause != null) call.cancel()
+        }
+        try {
+            call.execute().use { response ->
+                if (!response.isSuccessful) throw IOException("GitHub answered ${response.code}")
+                val body = response.body
+                val totalBytes = body.contentLength().takeIf { it > 0 } ?: release.assetSize
+                // GitHub reports the asset's size; when neither it nor the response did, stop at
+                // a ceiling instead of letting an endless response fill the disk.
+                val limitBytes = when {
+                    release.assetSize > 0 -> release.assetSize
+                    totalBytes > 0 -> totalBytes
+                    else -> MaxDownloadBytes
+                }
+                reportProgress(release, 0, totalBytes)
 
-            body.byteStream().use { input ->
-                targetFile.outputStream().buffered().use { output ->
-                    val buffer = ByteArray(BufferSizeBytes)
-                    var downloadedBytes = 0L
-                    var lastReportedBytes = 0L
-                    var lastReportedAt = nowMillis()
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        output.write(buffer, 0, read)
-                        downloadedBytes += read
-                        val now = nowMillis()
-                        if (downloadedBytes - lastReportedBytes >= ProgressStepBytes ||
-                            now - lastReportedAt >= ProgressIntervalMillis
-                        ) {
-                            lastReportedBytes = downloadedBytes
-                            lastReportedAt = now
-                            reportProgress(release, downloadedBytes, totalBytes)
+                body.byteStream().use { input ->
+                    targetFile.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(BufferSizeBytes)
+                        var downloadedBytes = 0L
+                        var lastReportedBytes = 0L
+                        var lastReportedAt = nowMillis()
+                        while (true) {
+                            // Also covers a server that keeps sending after the call was cancelled.
+                            currentCoroutineContext().ensureActive()
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            downloadedBytes += read
+                            if (downloadedBytes > limitBytes) {
+                                throw IOException("The APK is larger than $limitBytes bytes")
+                            }
+                            output.write(buffer, 0, read)
+                            val now = nowMillis()
+                            if (downloadedBytes - lastReportedBytes >= ProgressStepBytes ||
+                                now - lastReportedAt >= ProgressIntervalMillis
+                            ) {
+                                lastReportedBytes = downloadedBytes
+                                lastReportedAt = now
+                                reportProgress(release, downloadedBytes, totalBytes)
+                            }
                         }
                     }
                 }
             }
+        } finally {
+            onCompletion?.dispose()
         }
     }
 
@@ -164,6 +250,13 @@ class AppUpdateRepositoryImpl @Inject constructor(
             0f
         }
         _state.value = AppUpdateState.Downloading(release, fraction, downloadedBytes, totalBytes)
+    }
+
+    /** The state to fall back to when a check fails: a downloaded APK that is still cached. */
+    private fun AppUpdateState.installableOrNull(): AppUpdateState? {
+        val ready = this as? AppUpdateState.ReadyToInstall ?: return null
+        return updateStateFor(ready.release, cache)
+            .takeIf { it is AppUpdateState.ReadyToInstall }
     }
 }
 
@@ -205,3 +298,6 @@ private const val NanosPerMilli = 1_000_000L
 private const val HttpNotFound = 404
 private const val HttpForbidden = 403
 private const val HttpTooManyRequests = 429
+
+/** Only used when neither GitHub nor the response reported the APK's size. */
+private const val MaxDownloadBytes = 200L * 1024 * 1024

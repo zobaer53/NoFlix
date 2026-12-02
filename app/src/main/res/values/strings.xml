@@ -215,6 +215,7 @@
     <string name="update_available_with_size">Update available · v%1$s · %2$s</string>
     <string name="update_download">Download</string>
     <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_downloading_unknown">Downloading…</string>
     <string name="update_cancel">Cancel</string>
     <string name="update_ready_to_install">Ready to install · v%1$s</string>
     <string name="update_install">Install</string>
@@ -228,6 +229,7 @@
     <string name="update_install_permission">Allow NoFlix to install apps, then tap Install again.</string>
     <string name="update_install_settings_unavailable">Couldn\'t open the install settings. Allow \"install unknown apps\" for NoFlix in Android settings, then tap Install again.</string>
     <string name="update_no_installer">No package installer found on this device.</string>
+    <string name="update_download_missing">The downloaded file is gone. Download it again.</string>
     <string name="update_badge">Update available</string>
     <string name="bug_report_template">What happened?\n\n\nSteps to reproduce:\n1.\n2.\n3.</string>
     <!-- Language names in their own language, never translated. -->

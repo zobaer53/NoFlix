@@ -226,6 +226,7 @@
     <string name="update_available_with_size">Mise à jour disponible · v%1$s · %2$s</string>
     <string name="update_download">Télécharger</string>
     <string name="update_downloading">Téléchargement… %1$d%%</string>
+    <string name="update_downloading_unknown">Téléchargement…</string>
     <string name="update_cancel">Annuler</string>
     <string name="update_ready_to_install">Prête à installer · v%1$s</string>
     <string name="update_install">Installer</string>
@@ -239,6 +240,7 @@
     <string name="update_install_permission">Autorisez NoFlix à installer des applications, puis appuyez à nouveau sur Installer.</string>
     <string name="update_install_settings_unavailable">Impossible d\'ouvrir les réglages d\'installation. Autorisez \"installer des applications inconnues\" pour NoFlix dans les réglages Android, puis appuyez à nouveau sur Installer.</string>
     <string name="update_no_installer">Aucun installateur de paquets n\'a été trouvé sur cet appareil.</string>
+    <string name="update_download_missing">Le fichier téléchargé a disparu. Télécharge-le à nouveau.</string>
     <string name="update_badge">Mise à jour disponible</string>
     <string name="bug_report_template">Que s\'est-il passé ?\n\n\nÉtapes pour reproduire le problème :\n1.\n2.\n3.</string>
 </resources>

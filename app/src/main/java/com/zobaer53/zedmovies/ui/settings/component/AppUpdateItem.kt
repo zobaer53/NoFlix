@@ -21,7 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -55,6 +56,7 @@ internal fun AppUpdateItem(
     onCheckForUpdates: () -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
+    onRevalidate: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -63,9 +65,11 @@ internal fun AppUpdateItem(
     val settingsUnavailableMessage =
         stringResource(id = R.string.update_install_settings_unavailable)
     val noInstallerMessage = stringResource(id = R.string.update_no_installer)
+    val downloadMissingMessage = stringResource(id = R.string.update_download_missing)
     // Set while Android's "install unknown apps" page is open, so coming back can install the
-    // APK the user already asked for.
-    var pendingApkFile by remember { mutableStateOf<File?>(null) }
+    // APK the user already asked for. Saved as a path: a process recreation (or a theme change)
+    // must not lose the pending install.
+    var pendingApkPath by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun launchInstaller(apkFile: File) {
         if (!AppUpdateInstaller.install(context, apkFile)) onShowMessage(noInstallerMessage)
@@ -74,28 +78,35 @@ internal fun AppUpdateItem(
     // Back from Android's "install unknown apps" page: if the user allowed it, go on to the
     // installer without another tap; if not, say what is missing.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        val apkFile = pendingApkFile ?: return@LifecycleEventEffect
-        pendingApkFile = null
-        if (AppUpdateInstaller.canInstall(context)) {
-            launchInstaller(apkFile)
-        } else {
-            onShowMessage(permissionMessage)
+        // Android may have emptied the cache while the app was away: say "Download" again.
+        onRevalidate()
+        val apkPath = pendingApkPath ?: return@LifecycleEventEffect
+        // Cleared before the permission check, so this can never come back here for the same tap.
+        pendingApkPath = null
+        when {
+            !File(apkPath).isFile -> onShowMessage(downloadMissingMessage)
+            AppUpdateInstaller.canInstall(context) -> launchInstaller(File(apkPath))
+            else -> onShowMessage(permissionMessage)
         }
     }
 
-    val requestInstall: (File) -> Unit = { apkFile ->
-        if (AppUpdateInstaller.canInstall(context)) {
-            launchInstaller(apkFile)
+    val requestInstall: (AppUpdateState.ReadyToInstall) -> Unit = { ready ->
+        if (!ready.hasInstallableApk()) {
+            onRevalidate()
+            onShowMessage(downloadMissingMessage)
+        } else if (AppUpdateInstaller.canInstall(context)) {
+            launchInstaller(ready.apkFile)
         } else {
-            pendingApkFile = apkFile
+            pendingApkPath = ready.apkFile.absolutePath
             if (!AppUpdateInstaller.openPermissionSettings(context)) {
-                pendingApkFile = null
+                pendingApkPath = null
                 onShowMessage(settingsUnavailableMessage)
             }
         }
     }
 
     val highlighted = state.needsAttention
+    val checkLabel = stringResource(id = R.string.update_check_for_updates)
     val shape = zedMoviesTheme.shapes.smallMedium
     Column(
         modifier = modifier
@@ -114,7 +125,11 @@ internal fun AppUpdateItem(
             )
             .then(
                 if (state is AppUpdateState.Idle || state is AppUpdateState.UpToDate) {
-                    Modifier.clickable(onClick = onCheckForUpdates)
+                    Modifier.clickable(
+                        onClickLabel = checkLabel,
+                        role = Role.Button,
+                        onClick = onCheckForUpdates
+                    )
                 } else {
                     Modifier
                 }
@@ -183,7 +198,7 @@ internal fun AppUpdateItem(
             is AppUpdateState.ReadyToInstall -> UpdateActions(highlighted = true) {
                 UpdateButton(
                     text = stringResource(id = R.string.update_install),
-                    onClick = { requestInstall(state.apkFile) }
+                    onClick = { requestInstall(state) }
                 )
             }
             is AppUpdateState.Error -> UpdateActions {
@@ -206,8 +221,12 @@ private fun AppUpdateState.summary(context: Context): String = when (this) {
     AppUpdateState.Checking -> stringResource(id = R.string.update_checking)
     AppUpdateState.UpToDate -> stringResource(id = R.string.update_up_to_date)
     is AppUpdateState.Available -> release.availableSummary(context)
-    is AppUpdateState.Downloading ->
+    is AppUpdateState.Downloading -> if (totalBytes > 0) {
         stringResource(id = R.string.update_downloading, (progressFraction * 100).roundToInt())
+    } else {
+        // No known size: the bar is indeterminate, so a percentage would be a made-up "0%".
+        stringResource(id = R.string.update_downloading_unknown)
+    }
     is AppUpdateState.ReadyToInstall ->
         stringResource(id = R.string.update_ready_to_install, release.version.toString())
     is AppUpdateState.Error -> stringResource(id = errorType.messageResourceId)
@@ -276,6 +295,15 @@ private val AppUpdateError.messageResourceId: Int
         AppUpdateError.DOWNLOAD_FAILED -> R.string.update_error_download
         AppUpdateError.STORAGE -> R.string.update_error_storage
     }
+
+/**
+ * Whether the cached APK is still there and whole: Android may empty the app's cache directory
+ * while the app is in the background, which must not end in the installer's parse error.
+ */
+private fun AppUpdateState.ReadyToInstall.hasInstallableApk(): Boolean =
+    apkFile.isFile &&
+        apkFile.length() > 0 &&
+        (release.assetSize <= 0 || apkFile.length() == release.assetSize)
 
 private const val HighlightContainerAlpha = 0.7f
 private const val ProgressTrackAlpha = 0.25f

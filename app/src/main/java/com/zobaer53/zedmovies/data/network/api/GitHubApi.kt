@@ -27,6 +27,9 @@ class GitHubApi @Inject constructor() {
         .addInterceptor(gitHubHeadersInterceptor())
         .connectTimeout(ConnectTimeoutSeconds, TimeUnit.SECONDS)
         .readTimeout(ReadTimeoutSeconds, TimeUnit.SECONDS)
+        // An APK is installed, so it must never arrive over a downgraded connection: HTTPS to
+        // HTTPS redirects (GitHub's asset CDN) still follow, HTTPS to HTTP ones don't.
+        .followSslRedirects(false)
         .build()
 
     /**

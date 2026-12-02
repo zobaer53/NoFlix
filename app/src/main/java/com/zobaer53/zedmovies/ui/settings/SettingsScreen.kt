@@ -154,6 +154,7 @@ private fun SettingsScreen(
                 onCheckForUpdates = { onEvent(SettingsEvent.CheckForUpdate) },
                 onDownload = { onEvent(SettingsEvent.DownloadUpdate) },
                 onCancelDownload = { onEvent(SettingsEvent.CancelDownload) },
+                onRevalidate = { onEvent(SettingsEvent.RevalidateUpdate) },
                 onShowMessage = onShowMessage
             )
         }
@@ -363,6 +364,7 @@ private fun AboutSection(
     onCheckForUpdates: () -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
+    onRevalidate: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     SettingsSection(title = stringResource(id = R.string.settings_section_about)) {
@@ -392,6 +394,7 @@ private fun AboutSection(
             onCheckForUpdates = onCheckForUpdates,
             onDownload = onDownload,
             onCancelDownload = onCancelDownload,
+            onRevalidate = onRevalidate,
             onShowMessage = onShowMessage
         )
     }

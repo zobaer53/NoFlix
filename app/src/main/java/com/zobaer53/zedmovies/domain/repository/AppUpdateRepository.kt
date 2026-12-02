@@ -23,4 +23,12 @@ interface AppUpdateRepository {
 
     /** Stops a download in progress and deletes its partial file. */
     fun cancelDownload()
+
+    /**
+     * Checks that a downloaded APK is still cached before it is installed. Android may empty the
+     * app's cache directory, and a [AppUpdateState.ReadyToInstall] whose file is gone goes back
+     * to [AppUpdateState.Available] so the user downloads it again instead of handing the
+     * installer a missing file.
+     */
+    fun revalidate()
 }

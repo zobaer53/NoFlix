@@ -61,6 +61,7 @@ class SettingsViewModel @Inject constructor(
         SettingsEvent.CheckForUpdate -> onCheckForUpdate()
         SettingsEvent.DownloadUpdate -> appUpdateRepository.downloadUpdate()
         SettingsEvent.CancelDownload -> appUpdateRepository.cancelDownload()
+        SettingsEvent.RevalidateUpdate -> appUpdateRepository.revalidate()
         SettingsEvent.ClearMessage -> _uiState.update { it.copy(message = null) }
     }
 

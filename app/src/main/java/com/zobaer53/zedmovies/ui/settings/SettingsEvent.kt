@@ -28,5 +28,8 @@ sealed interface SettingsEvent {
 
     data object CancelDownload : SettingsEvent
 
+    /** Checks that a downloaded APK is still cached (Android may empty the cache directory). */
+    data object RevalidateUpdate : SettingsEvent
+
     data object ClearMessage : SettingsEvent
 }

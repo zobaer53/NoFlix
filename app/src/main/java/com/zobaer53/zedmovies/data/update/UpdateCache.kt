@@ -15,7 +15,7 @@ import java.io.IOException
  *
  * It takes a [File] instead of a Context so the whole policy can be unit tested on the JVM.
  */
-internal class UpdateCache(private val directory: File) {
+class UpdateCache(private val directory: File) {
 
     /** `NoFlix-3.0.8.apk`, the name the release's asset has too. */
     fun apkFile(release: AppRelease): File = File(directory, "$APK_PREFIX${release.version}.apk")
