@@ -1,0 +1,65 @@
+# Settings tab: theme Light -> Dark -> System (each switch may recreate the activity), background 2
+# of the current mode, the language list, and the version under About.
+# Doesn't change the language, and doesn't open the folder pickers, email app or browser.
+appId: com.zobaer53.zedmovies
+name: settings
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Upcoming Movies"
+    timeout: 30000
+# The bottom bar's settings icon (its label is only drawn on the selected tab).
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Appearance"
+    timeout: 10000
+- assertVisible: "Theme"
+- takeScreenshot: settings
+# The background summary names the mode the app is drawn in.
+- tapOn: "Light"
+- extendedWaitUntil:
+    visible: "Shown behind the app in light mode"
+    timeout: 10000
+- tapOn: "Dark"
+- extendedWaitUntil:
+    visible: "Shown behind the app in dark mode"
+    timeout: 10000
+- takeScreenshot: settings_dark
+- tapOn: "System"
+- extendedWaitUntil:
+    visible: "Shown behind the app in (light|dark) mode"
+    timeout: 10000
+- tapOn: "Background 2"
+- extendedWaitUntil:
+    visible:
+      text: "Background 2"
+      checked: true
+    timeout: 10000
+- assertVisible:
+    text: "Background 1"
+    checked: false
+# Language: the system default plus five languages, in their own names.
+- scrollUntilVisible:
+    element: "Français"
+    direction: DOWN
+- assertVisible: "System default"
+- assertVisible: "English"
+- assertVisible: "中文（简体）"
+- assertVisible: "हिन्दी"
+- assertVisible: "Español"
+- assertVisible: "Français"
+- takeScreenshot: settings_language
+- scrollUntilVisible:
+    element: "Export folder"
+    direction: DOWN
+- assertVisible: "Not set"
+- assertVisible: "Import backup"
+- scrollUntilVisible:
+    element: "Version"
+    direction: DOWN
+- assertVisible: "Report a bug"
+- assertVisible: "Buy me a coffee"
+- assertVisible: "\\d+\\.\\d+\\.\\d+"
+- assertVisible: "Build \\d+"
+- takeScreenshot: settings_about

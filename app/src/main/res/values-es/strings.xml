@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings -->
+    <string name="settings">Ajustes</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_appearance">Apariencia</string>
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_section_data">Tus datos</string>
+    <string name="settings_section_support">Soporte</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_summary">Claro, oscuro o igual que tu teléfono</string>
+    <string name="settings_theme_system">Sistema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_background">Fondo</string>
+    <string name="settings_background_summary_light">Se muestra detrás de la app en modo claro</string>
+    <string name="settings_background_summary_dark">Se muestra detrás de la app en modo oscuro</string>
+    <string name="settings_background_option">Fondo %1$d</string>
+    <string name="settings_app_language">Idioma de la app</string>
+    <string name="settings_app_language_summary">Los títulos y sinopsis de películas y series también cambian, si TMDB los tiene</string>
+    <string name="settings_language_system">Predeterminado del sistema</string>
+    <string name="settings_export_folder">Carpeta de exportación</string>
+    <string name="settings_export_folder_not_set">Sin configurar</string>
+    <string name="settings_export_folder_set">Carpeta seleccionada</string>
+    <string name="settings_export_now">Exportar ahora</string>
+    <string name="settings_export_now_summary">Guarda tu lista de deseos, tu historial y tus ajustes en la carpeta</string>
+    <string name="settings_auto_export">Exportación automática</string>
+    <string name="settings_auto_export_summary">Mantiene la copia de seguridad al día. Se queda en esa carpeta aunque desinstales NoFlix.</string>
+    <string name="settings_auto_export_needs_folder">Primero elige una carpeta de exportación. Las copias se quedan ahí aunque desinstales NoFlix.</string>
+    <string name="settings_last_exported">Última exportación</string>
+    <string name="settings_last_exported_never">Nunca</string>
+    <string name="settings_import">Importar copia de seguridad</string>
+    <string name="settings_import_summary">Restaura desde un archivo de copia de NoFlix y lo combina con lo que ya tienes</string>
+    <plurals name="settings_export_success">
+        <item quantity="one">Se exportó %1$d elemento a %2$s</item>
+        <item quantity="many">Se exportaron %1$d elementos a %2$s</item>
+        <item quantity="other">Se exportaron %1$d elementos a %2$s</item>
+    </plurals>
+    <plurals name="settings_import_success">
+        <item quantity="one">Se importó %1$d elemento</item>
+        <item quantity="many">Se importaron %1$d elementos</item>
+        <item quantity="other">Se importaron %1$d elementos</item>
+    </plurals>
+    <string name="settings_backup_error_no_folder">Primero elige una carpeta de exportación</string>
+    <string name="settings_backup_error_folder_unavailable">No se puede acceder a la carpeta de exportación. Vuelve a elegirla.</string>
+    <string name="settings_backup_error_invalid_file">Ese archivo no es una copia de seguridad de NoFlix o es de una versión más reciente de la app</string>
+    <string name="settings_backup_error_io">No se pudo leer ni escribir la copia de seguridad. Inténtalo de nuevo.</string>
+    <string name="settings_report_bug">Informar de un error</string>
+    <string name="settings_report_bug_summary">Escribe al desarrollador con los datos de tu dispositivo ya incluidos</string>
+    <string name="settings_buy_coffee">Invítame a un café</string>
+    <string name="settings_buy_coffee_summary">Apoya el desarrollo de NoFlix</string>
+    <string name="settings_no_email_app">No se encontró ninguna app de correo. Se copió la dirección %1$s.</string>
+    <string name="settings_no_browser">No se encontró ningún navegador. Se copió el enlace.</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_build">Compilación %1$d</string>
+    <string name="settings_tmdb_notice">Este producto usa la API de TMDB, pero TMDB no lo respalda ni lo certifica.</string>
+    <string name="bug_report_template">¿Qué pasó?\n\n\nPasos para reproducirlo:\n1.\n2.\n3.</string>
+</resources>
