@@ -19,6 +19,7 @@ on:
       - 'docs/**'
       - 'tools/**'
       - '**.md'
+      - '.github/FUNDING.yml'
   workflow_dispatch:
 
 # Two releases built at once could pick the same version number.
