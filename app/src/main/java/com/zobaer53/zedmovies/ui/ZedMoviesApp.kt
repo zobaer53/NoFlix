@@ -34,6 +34,7 @@ import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesSnackbarHost
 import com.zobaer53.zedmovies.ui.designsystem.component.LocalSnackbarHostState
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
 import com.zobaer53.zedmovies.navigation.ZedMoviesNavHost
+import com.zobaer53.zedmovies.domain.model.update.needsAttention
 import com.zobaer53.zedmovies.ui.component.zedMoviesBottomBar
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -41,13 +42,16 @@ import com.zobaer53.zedmovies.ui.component.zedMoviesBottomBar
 @Composable
 fun zedMoviesApp(
     appState: zedMoviesAppState = rememberzedMoviesAppState(),
-    appearanceViewModel: AppearanceViewModel = hiltViewModel()
+    appearanceViewModel: AppearanceViewModel = hiltViewModel(),
+    appUpdateViewModel: AppUpdateViewModel = hiltViewModel()
 ) {
     // Waits the few milliseconds it takes to read the stored settings, so a forced light or dark
     // theme doesn't first flash the system's.
     val appearance by appearanceViewModel.settings.collectAsStateWithLifecycle()
     val settings = appearance ?: return
     val darkTheme = settings.themeMode.isDarkTheme()
+    // The checker runs from this ViewModel's init; the tab badge follows its state.
+    val updateState by appUpdateViewModel.state.collectAsStateWithLifecycle()
 
     zedMoviesTheme(darkTheme = darkTheme) {
         // The bars are transparent over the app background and its primary-colored veil (and,
@@ -77,7 +81,8 @@ fun zedMoviesApp(
                             zedMoviesBottomBar(
                                 destinations = appState.topLevelDestinations,
                                 currentDestination = appState.currentTopLevelDestination,
-                                onNavigateToDestination = appState::navigate
+                                onNavigateToDestination = appState::navigate,
+                                showUpdateBadge = updateState.needsAttention
                             )
                         }
                     },

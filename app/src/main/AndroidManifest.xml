@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Installing a downloaded update: Android still asks the user to allow this app to
+         install apps (Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) before anything happens. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".zedMoviesApplication"
@@ -38,6 +41,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Gives the OS package installer read access to a downloaded APK in the cache.
+             The authority follows applicationId, so -PappIdSuffix builds work too. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- Stores the per-app language below API 33 (AppCompatDelegate.setApplicationLocales). -->
         <service
