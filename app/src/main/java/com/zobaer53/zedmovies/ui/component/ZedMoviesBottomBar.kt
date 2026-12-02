@@ -54,7 +54,8 @@ fun zedMoviesBottomBar(
     currentDestination: TopLevelDestination,
     onNavigateToDestination: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = zedMoviesTheme.colors.primary
+    // Translucent: the app background shows through faintly, the labels stay readable.
+    color: Color = zedMoviesTheme.colors.primary.copy(alpha = BottomBarAlpha)
 ) {
     Surface(
         modifier = modifier,
@@ -305,6 +306,7 @@ private fun MeasureScope.placeTextAndIcon(
     }
 }
 
+private const val BottomBarAlpha = 0.88f
 private const val TextLayoutId = "text"
 private const val IconLayoutId = "icon"
 private const val IndicatorLayoutId = "indicator"
