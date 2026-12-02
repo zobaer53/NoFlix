@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder: replaced by res/drawable-nodpi/bg_dark_3.webp (tools/branding/backgrounds.py). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="135" android:startColor="#FF1F1D2B" android:endColor="#FF173A45" />
+</shape>
