@@ -106,6 +106,13 @@ class TvShowRepositoryImpl @Inject constructor(
         }
     ).flow
 
+    override suspend fun searchFirstPage(query: String, year: Int?): ZedMoviesResult<List<TvShowModel>> =
+        networkDataSource.search(
+            query = query,
+            language = preferencesDataStoreDataSource.getContentLanguage().first(),
+            year = year
+        ).map { response -> response.results.map(NetworkTvShow::asTvShowModel) }
+
     override fun discover(filters: SearchFiltersModel): Flow<PagingData<TvShowModel>> = Pager(
         config = defaultPagingConfig,
         pagingSourceFactory = {

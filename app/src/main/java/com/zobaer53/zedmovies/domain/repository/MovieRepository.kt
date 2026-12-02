@@ -12,5 +12,12 @@ interface MovieRepository {
     fun getByMediaType(mediaTypeModel: MediaTypeModel.Movie): Flow<ZedMoviesResult<List<MovieModel>>>
     fun getPagingByMediaType(mediaTypeModel: MediaTypeModel.Movie): Flow<PagingData<MovieModel>>
     fun search(query: String, filters: SearchFiltersModel): Flow<PagingData<MovieModel>>
+
+    /**
+     * The first page of the same search, most relevant first, in one request: for one-shot
+     * callers such as the AppFunction. [year]: release year (movies), or null for any.
+     */
+    suspend fun searchFirstPage(query: String, year: Int? = null): ZedMoviesResult<List<MovieModel>>
+
     fun discover(filters: SearchFiltersModel): Flow<PagingData<MovieModel>>
 }

@@ -105,6 +105,13 @@ class MovieRepositoryImpl @Inject constructor(
         }
     ).flow
 
+    override suspend fun searchFirstPage(query: String, year: Int?): ZedMoviesResult<List<MovieModel>> =
+        networkDataSource.search(
+            query = query,
+            language = preferencesDataStoreDataSource.getContentLanguage().first(),
+            year = year
+        ).map { response -> response.results.map(NetworkMovie::asMovieModel) }
+
     override fun discover(filters: SearchFiltersModel): Flow<PagingData<MovieModel>> = Pager(
         config = defaultPagingConfig,
         pagingSourceFactory = {
