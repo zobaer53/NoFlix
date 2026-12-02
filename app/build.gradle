@@ -75,6 +75,11 @@ android {
         compose true
         buildConfig true
     }
+    androidResources {
+        // The per-app language list (Android 13+ settings) comes from the values-<locale>
+        // folders; res/resources.properties names the default folder's locale.
+        generateLocaleConfig = true
+    }
     packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
@@ -91,6 +96,7 @@ room {
 dependencies {
     implementation libs.androidx.core
     implementation libs.androidx.activity.compose
+    implementation libs.androidx.appcompat
     implementation libs.androidx.lifecycle.runtime.ktx
     implementation libs.androidx.lifecycle.runtime.compose
     implementation libs.androidx.core.splashscreen
