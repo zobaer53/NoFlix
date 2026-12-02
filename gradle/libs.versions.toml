@@ -19,7 +19,7 @@ room = "2.8.5"
 datastore = "1.2.1"
 webkit = "1.17.1"
 work = "2.12.0"
-appfunctions = "1.0.0-rc01"
+appfunctions = "1.0.0"
 
 coroutines = "1.11.0"
 serialization = "1.11.0"
