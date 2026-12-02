@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesMessage
@@ -62,7 +63,11 @@ private fun WishlistScreen(
     onOfflineModeClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+    Surface(
+        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing),
+        color = Color.Transparent,
+        contentColor = zedMoviesTheme.colors.textPrimary
+    ) {
         if (uiState.error != null) {
             zedMoviesCenteredError(
                 errorMessage = uiState.error.asUserMessage(),

@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.zobaer53.zedmovies.ui.home.navigation.HomeDestination
 import com.zobaer53.zedmovies.ui.search.navigation.SearchDestination
+import com.zobaer53.zedmovies.ui.settings.navigation.SettingsDestination
 import com.zobaer53.zedmovies.ui.wishlist.navigation.WishlistDestination
 import com.zobaer53.zedmovies.R
 
@@ -30,6 +31,11 @@ enum class TopLevelDestination(
         destination = WishlistDestination.destination,
         iconResourceId = R.drawable.ic_wishlist,
         textResourceId = R.string.wishlist
+    ),
+    Settings(
+        route = SettingsDestination.route,
+        destination = SettingsDestination.destination,
+        iconResourceId = R.drawable.ic_settings,
+        textResourceId = R.string.settings
     )
-
 }

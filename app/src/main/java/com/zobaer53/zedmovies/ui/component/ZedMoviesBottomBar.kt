@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -42,9 +44,12 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.zobaer53.zedmovies.R
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
 import com.zobaer53.zedmovies.navigation.TopLevelDestination
 
@@ -54,7 +59,10 @@ fun zedMoviesBottomBar(
     currentDestination: TopLevelDestination,
     onNavigateToDestination: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = zedMoviesTheme.colors.primary
+    /** Marks the Settings tab while an app update is waiting (see AppUpdateState.needsAttention). */
+    showUpdateBadge: Boolean = false,
+    // Translucent: the app background shows through faintly, the labels stay readable.
+    color: Color = zedMoviesTheme.colors.primary.copy(alpha = BottomBarAlpha)
 ) {
     Surface(
         modifier = modifier,
@@ -85,17 +93,32 @@ fun zedMoviesBottomBar(
 
                 val icon = painterResource(id = destination.iconResourceId)
                 val text = stringResource(id = destination.textResourceId)
+                // Only Settings has an update to offer (the checker lives in its About section).
+                val showBadge = showUpdateBadge && destination == TopLevelDestination.Settings
+                val badgeDescription = if (showBadge) stringResource(id = R.string.update_badge) else null
 
                 zedMoviesBottomNavigationItem(
                     modifier = Modifier
                         //.padding(zedMoviesTheme.spacing.smallMedium)
                         .clip(CircleShape),
                     icon = {
-                        Icon(
-                            painter = icon,
-                            tint = tint,
-                            contentDescription = text
-                        )
+                        Box {
+                            Icon(
+                                painter = icon,
+                                tint = tint,
+                                contentDescription = text
+                            )
+                            if (showBadge) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = UpdateBadgeOffset, y = -UpdateBadgeOffset)
+                                        .size(UpdateBadgeSize)
+                                        .clip(CircleShape)
+                                        .background(zedMoviesTheme.colors.secondaryVariant)
+                                )
+                            }
+                        }
                     },
                     text = {
                         Text(
@@ -107,7 +130,10 @@ fun zedMoviesBottomBar(
                     },
                     selected = selected,
                     onSelect = { onNavigateToDestination(destination) },
-                    animationSpec = animationSpec
+                    animationSpec = animationSpec,
+                    // Announced by TalkBack, and read as the tab's state rather than its name,
+                    // so the tab is still called "Settings" (also to text-based UI tests).
+                    stateDescription = badgeDescription
                 )
             }
         }
@@ -198,10 +224,18 @@ private fun zedMoviesBottomNavigationItem(
     selected: Boolean,
     onSelect: () -> Unit,
     animationSpec: AnimationSpec<Float>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Read by TalkBack as the item's state, without changing its name. */
+    stateDescription: String? = null
 ) {
     Box(
-        modifier = modifier.selectable(selected = selected, onClick = onSelect),
+        modifier = modifier
+            .selectable(selected = selected, onClick = onSelect)
+            .then(
+                stateDescription?.let { description ->
+                    Modifier.semantics { this.stateDescription = description }
+                } ?: Modifier
+            ),
         contentAlignment = Alignment.Center
     ) {
         val animationProgress by animateFloatAsState(
@@ -305,6 +339,9 @@ private fun MeasureScope.placeTextAndIcon(
     }
 }
 
+private const val BottomBarAlpha = 0.88f
+private val UpdateBadgeSize = 8.dp
+private val UpdateBadgeOffset = 2.dp
 private const val TextLayoutId = "text"
 private const val IconLayoutId = "icon"
 private const val IndicatorLayoutId = "indicator"

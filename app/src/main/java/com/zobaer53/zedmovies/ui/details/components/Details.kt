@@ -28,7 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zobaer53.zedmovies.ui.designsystem.component.ZedMoviesCardNetworkImage
@@ -73,6 +78,7 @@ internal fun DetailsItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(BackdropHeight)
+                .fadeOutBottom()
         ) {
             if (isPlaceholder) {
                 Box(
@@ -87,7 +93,18 @@ internal fun DetailsItem(
                     contentDescription = title
                 )
             }
-            zedMoviesOverlay(color = zedMoviesTheme.colors.primary, alpha = BackdropAlpha)
+            val scrim = zedMoviesTheme.colors.primary
+            zedMoviesOverlay(
+                color = scrim,
+                alpha = BackdropAlpha,
+                // Stronger under the status bar and top bar, so their icons and the title (in the
+                // theme's colors) read on any poster; solid towards the bottom for the text there.
+                brush = Brush.verticalGradient(
+                    0f to scrim.copy(alpha = BackdropTopScrimAlpha),
+                    BackdropTopScrimEnd to scrim.copy(alpha = BackdropAlpha),
+                    1f to scrim
+                )
+            )
         }
 
         Scaffold(
@@ -157,7 +174,7 @@ internal fun DetailsItem(
                                 IconAndText(iconResourceId = R.drawable.ic_clock, text = runtime)
                                 IconAndText(
                                     iconResourceId = R.drawable.ic_film,
-                                    text = genres.joinToString(separator = GenreSeparator)
+                                    text = genres.joinToString(separator = stringResource(id = R.string.list_separator))
                                         .ifEmpty { stringResource(id = R.string.no_genre) }
                                 )
                             }
@@ -240,6 +257,26 @@ private val BackdropHeight = 552.dp
 private val PosterWidth = 205.dp
 private val PosterHeight = 287.dp
 private const val BackdropAlpha = 0.2f
-private const val GenreSeparator = ", "
+private const val BackdropTopScrimAlpha = 0.6f
+/** Fraction of the backdrop's height (552 dp) the top scrim covers: status bar and top bar. */
+private const val BackdropTopScrimEnd = 0.2f
+/** From here down the backdrop fades out into the app background. */
+private const val BackdropFadeStart = 0.6f
+
 private const val PlaceholderText = ""
 private const val PlaceholderRating = 0.0
+
+/** Fades the content out towards the bottom, so the backdrop blends into the app background. */
+private fun Modifier.fadeOutBottom() = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(
+                0f to Color.Black,
+                BackdropFadeStart to Color.Black,
+                1f to Color.Transparent
+            ),
+            blendMode = BlendMode.DstIn
+        )
+    }

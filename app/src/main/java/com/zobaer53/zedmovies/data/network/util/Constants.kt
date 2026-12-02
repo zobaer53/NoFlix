@@ -160,10 +160,11 @@ internal object Constants {
 
         /**
          * TMDB only returns videos in the request language unless more are listed here, and most
-         * trailers are in English or have no language ("null").
+         * trailers are in English or have no language ("null"). Videos only carry an ISO 639-1
+         * code, so a content language with a region ("zh-CN") is listed as its language ("zh").
          */
         internal fun buildIncludeVideoLanguage(language: String) =
-            listOf(language, ENGLISH_LANGUAGE, NO_LANGUAGE).distinct()
+            listOf(language.substringBefore('-'), ENGLISH_LANGUAGE, NO_LANGUAGE).distinct()
                 .joinToString(separator = APPEND_TO_RESPONSE_SEPARATOR)
 
         private const val ENGLISH_LANGUAGE = "en"

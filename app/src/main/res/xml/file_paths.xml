@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the FileProvider behind installing an update may share: only the downloaded APKs in
+     cacheDir/updates (see UpdateCache), never other cached files. -->
+<paths>
+    <cache-path
+        name="updates"
+        path="updates/" />
+</paths>

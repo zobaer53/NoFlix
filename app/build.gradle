@@ -9,6 +9,60 @@ plugins {
 }
 
 
+// The version floor: the version a build reports when there is no newer release tag yet, and
+// what CI compares the tags against. To start a new minor/major line, raise it (for example to
+// "3.1.0") and CI releases that version next. release.yml reads this line with
+//   sed -n 's/.*?: "\([0-9]*\.[0-9]*\.[0-9]*\)".*/\1/p' app/build.gradle | head -1
+// so keep the `?: "X.Y.Z"` shape.
+def versionFloor = project.findProperty("appVersionFloor") ?: "3.1.0"
+
+def versionNumbers = { String version ->
+    version.tokenize('.').collect { it.toInteger() }
+}
+
+// Zero padded, so plain strings sort in version order (3.0.10 after 3.0.9).
+def versionSortKey = { String version ->
+    def numbers = versionNumbers(version)
+    String.format(
+        java.util.Locale.ROOT,
+        '%06d%06d%06d',
+        numbers[0],
+        numbers.size() > 1 ? numbers[1] : 0,
+        numbers.size() > 2 ? numbers[2] : 0
+    )
+}
+
+def versionCodeOf = { String version ->
+    def numbers = versionNumbers(version)
+    numbers[0] * 10000 +
+        (numbers.size() > 1 ? numbers[1] : 0) * 100 +
+        (numbers.size() > 2 ? numbers[2] : 0)
+}
+
+// The newest X.Y.Z git tag, or the floor when git or the tags are unavailable. A local build
+// therefore reports the latest released version instead of a hard-coded one; CI passes both
+// values explicitly (-PappVersionCode/-PappVersionName), so it doesn't depend on this.
+def latestTagVersion = { String floor ->
+    try {
+        def tags = providers.exec {
+            commandLine 'git', 'tag', '--list', '[0-9]*'
+            ignoreExitValue = true
+        }
+        def output = tags.standardOutput.asText.get()
+        if (tags.result.get().exitValue != 0) return floor
+        def versions = output.readLines()
+            .collect { it.trim() }
+            .findAll { it ==~ /\d+\.\d+\.\d+/ }
+        if (versions.isEmpty()) return floor
+        def latest = versions.max { versionSortKey(it) }
+        return versionSortKey(latest) > versionSortKey(floor) ? latest : floor
+    } catch (Exception ignored) {
+        return floor
+    }
+}
+
+def defaultVersionName = project.findProperty("appVersionName")?.toString() ?: latestTagVersion(versionFloor)
+
 android {
     namespace 'com.zobaer53.zedmovies'
     compileSdk libs.versions.compileSdk.get().toInteger()
@@ -17,10 +71,12 @@ android {
         applicationId "com.zobaer53.zedmovies"
         minSdk 26
         targetSdk 37
-        // CI passes -PappVersionCode/-PappVersionName (see .github/workflows/release.yml).
-        // To start a new minor/major line, raise versionName here; CI releases it next.
-        versionCode project.hasProperty("appVersionCode") ? project.property("appVersionCode").toInteger() : 3
-        versionName project.findProperty("appVersionName") ?: "3.0.0"
+        // CI passes -PappVersionCode/-PappVersionName (see .github/workflows/release.yml); a
+        // local build takes the version from the newest release tag (see above).
+        versionCode project.hasProperty("appVersionCode")
+            ? project.property("appVersionCode").toInteger()
+            : versionCodeOf(defaultVersionName)
+        versionName defaultVersionName
         // -PappIdSuffix=.test installs a test build next to a real install without touching
         // its data (the Maestro flows expect the plain id, so don't use it for run.sh).
         if (project.hasProperty("appIdSuffix")) applicationIdSuffix project.property("appIdSuffix")
@@ -75,6 +131,11 @@ android {
         compose true
         buildConfig true
     }
+    androidResources {
+        // The per-app language list (Android 13+ settings) comes from the values-<locale>
+        // folders; res/resources.properties names the default folder's locale.
+        generateLocaleConfig = true
+    }
     packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
@@ -91,6 +152,7 @@ room {
 dependencies {
     implementation libs.androidx.core
     implementation libs.androidx.activity.compose
+    implementation libs.androidx.appcompat
     implementation libs.androidx.lifecycle.runtime.ktx
     implementation libs.androidx.lifecycle.runtime.compose
     implementation libs.androidx.core.splashscreen
@@ -119,6 +181,9 @@ dependencies {
     implementation libs.androidx.room.paging
     ksp libs.androidx.room.compiler
     implementation libs.androidx.datastore.preferences
+    // Backup: export folder (Storage Access Framework) and the auto-export worker.
+    implementation libs.androidx.documentfile
+    implementation libs.androidx.work.runtime.ktx
 
     implementation libs.kotlinx.coroutines.core
     implementation libs.kotlinx.coroutines.android

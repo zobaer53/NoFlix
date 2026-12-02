@@ -27,18 +27,19 @@
 
 ## What's new: should I update?
 
-> **Latest: [v3.0.7](https://github.com/zobaer53/NoFlix/releases/latest) (2 Dec 2026). Recommended for everyone.**
-> TV shows that were stuck on the loading screen open again ([#5](https://github.com/zobaer53/NoFlix/issues/5)).
+> **Latest: [v3.1.0](https://github.com/zobaer53/NoFlix/releases/latest) (2 Dec 2026). Recommended for everyone.**
+> New Settings tab with light/dark themes, 6 app-wide backgrounds, 5 app languages (English, Simplified Chinese, Hindi, Spanish, French), folder backup/import with auto-export, and in-app GitHub release updates.
 > [Download the APK](https://github.com/zobaer53/NoFlix/releases/latest/download/NoFlix.apk) and install it over your current version. Your watchlist and history are kept.
 
 | Version | Released | What changed | Should you update? |
 | --- | --- | --- | --- |
-| **3.0.7** | 2 Dec 2026 | **Fix:** TV shows whose details never loaded (Black Mirror, Doctor Who, Shetland, Coronation Street and many more) open again, with their poster, overview, cast and Play button ([#5](https://github.com/zobaer53/NoFlix/issues/5)). | ✅ **Yes**, everyone |
-| 3.0.6 | 30 Nov 2026 | TV episodes picked on a show's page play full screen with the player controls, instead of a black or shifted-down picture ([#5](https://github.com/zobaer53/NoFlix/issues/5)). | Update to 3.0.7 |
-| 3.0.5 | 4 Nov 2026 | If the player crashes, it reloads the video instead of closing the whole app. The APK is less than half the size (about 7 MB instead of 16 MB). | Update to 3.0.7 |
-| 3.0.4 | 2 Nov 2026 | "Upload .srt / .vtt" in the player's subtitle menu now opens your phone's files ([#3](https://github.com/zobaer53/NoFlix/issues/3), [#4](https://github.com/zobaer53/NoFlix/issues/4)). Ads can no longer redirect the player to other websites. | Update to 3.0.7 |
-| 3.0.3 | 22 Oct 2026 | Smoother playback: the video fills the screen, and the watch position is saved more reliably | Update to 3.0.7 |
-| 2.0.2 or older | 2023 | Signed with an old key | ⚠️ **Uninstall it first**, then install 3.0.7 (Android can't update across keys) |
+| **3.1.0** | 2 Dec 2026 | **New:** Settings tab with light/dark/system themes, 6 custom app-wide backgrounds, 5 app languages, folder backup/import + auto-export, bug report & support links, and in-app update checks with direct APK download & install. | ✅ **Yes**, everyone |
+| 3.0.7 | 2 Dec 2026 | **Fix:** TV shows whose details never loaded (Black Mirror, Doctor Who, Shetland, Coronation Street and many more) open again, with their poster, overview, cast and Play button ([#5](https://github.com/zobaer53/NoFlix/issues/5)). | Update to 3.1.0 |
+| 3.0.6 | 30 Nov 2026 | TV episodes picked on a show's page play full screen with the player controls, instead of a black or shifted-down picture ([#5](https://github.com/zobaer53/NoFlix/issues/5)). | Update to 3.1.0 |
+| 3.0.5 | 4 Nov 2026 | If the player crashes, it reloads the video instead of closing the whole app. The APK is less than half the size (about 7 MB instead of 16 MB). | Update to 3.1.0 |
+| 3.0.4 | 2 Nov 2026 | "Upload .srt / .vtt" in the player's subtitle menu now opens your phone's files ([#3](https://github.com/zobaer53/NoFlix/issues/3), [#4](https://github.com/zobaer53/NoFlix/issues/4)). Ads can no longer redirect the player to other websites. | Update to 3.1.0 |
+| 3.0.3 | 22 Oct 2026 | Smoother playback: the video fills the screen, and the watch position is saved more reliably | Update to 3.1.0 |
+| 2.0.2 or older | 2023 | Signed with an old key | ⚠️ **Uninstall it first**, then install 3.1.0 (Android can't update across keys) |
 
 Proof of the subtitle fix, recorded on a Pixel 6a: [video](showcase/fixes/subtitle-upload-fix.mp4). Every release is listed on the [Releases page](https://github.com/zobaer53/NoFlix/releases).
 
