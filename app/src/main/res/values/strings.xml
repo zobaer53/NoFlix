@@ -24,6 +24,8 @@
     <string name="no_overview">No overview</string>
     <string name="no_release_date">No release date</string>
     <string name="wishlist">Wish list</string>
+    <!-- Joins a list of genres in feeds and filter chips. -->
+    <string name="list_separator">", "</string>
     <string name="action">action</string>
     <string name="adventure">adventure</string>
     <string name="action_adventure">action adventure</string>

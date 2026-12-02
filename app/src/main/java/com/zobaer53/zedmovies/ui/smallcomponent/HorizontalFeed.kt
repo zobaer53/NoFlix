@@ -119,7 +119,7 @@ internal fun HorizontalFeedItem(
                             Modifier
                         }
                     ),
-                text = genres.joinToString(separator = FeedItemGenreSeparator)
+                text = genres.joinToString(separator = stringResource(id = R.string.list_separator))
                     .ifEmpty { stringResource(id = R.string.no_genre) },
                 style = zedMoviesTheme.typography.medium.h7,
                 color = zedMoviesTheme.colors.textSecondary,

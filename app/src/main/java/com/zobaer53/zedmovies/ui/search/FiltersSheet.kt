@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -442,8 +443,10 @@ private fun CodeListDialog(list: CodeList, onSelect: (String) -> Unit, onDismiss
 }
 
 @Composable
-internal fun FilterGenre.displayName() =
-    stringResource(id = nameResourceId).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+internal fun FilterGenre.displayName(): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(id = nameResourceId).replaceFirstChar { it.titlecase(locale) }
+}
 
 @Composable
 internal fun yearsLabel(from: Int?, to: Int?) = when {

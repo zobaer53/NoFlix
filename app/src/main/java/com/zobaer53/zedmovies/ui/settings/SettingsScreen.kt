@@ -320,6 +320,8 @@ private fun DataSection(
 @Composable
 private fun SupportSection(onShowMessage: (String) -> Unit) {
     val context = LocalContext.current
+    val noEmailAppMessage = stringResource(id = R.string.settings_no_email_app, BUG_REPORT_EMAIL)
+    val noBrowserMessage = stringResource(id = R.string.settings_no_browser)
     SettingsSection(title = stringResource(id = R.string.settings_section_support)) {
         SettingsItem(
             iconResourceId = R.drawable.ic_settings_bug,
@@ -327,7 +329,7 @@ private fun SupportSection(onShowMessage: (String) -> Unit) {
             summary = stringResource(id = R.string.settings_report_bug_summary),
             onClick = {
                 if (!context.sendBugReport()) {
-                    onShowMessage(context.getString(R.string.settings_no_email_app, BUG_REPORT_EMAIL))
+                    onShowMessage(noEmailAppMessage)
                 }
             },
             trailing = { SettingsChevron() }
@@ -339,7 +341,7 @@ private fun SupportSection(onShowMessage: (String) -> Unit) {
             summary = stringResource(id = R.string.settings_buy_coffee_summary),
             onClick = {
                 if (!context.openBuyMeACoffee()) {
-                    onShowMessage(context.getString(R.string.settings_no_browser))
+                    onShowMessage(noBrowserMessage)
                 }
             },
             trailing = { SettingsChevron() }
