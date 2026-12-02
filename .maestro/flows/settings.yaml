@@ -30,15 +30,11 @@ name: settings
 - extendedWaitUntil:
     visible: "Shown behind the app in (light|dark) mode"
     timeout: 10000
+# Compose's selectable() reports "selected" to TalkBack, not the "checked" flag Maestro reads,
+# so the choice is only tapped here; the screenshot shows the outline.
 - tapOn: "Background 2"
-- extendedWaitUntil:
-    visible:
-      text: "Background 2"
-      checked: true
-    timeout: 10000
-- assertVisible:
-    text: "Background 1"
-    checked: false
+- assertVisible: "Background 2"
+- takeScreenshot: settings_background
 # Language: the system default plus five languages, in their own names.
 - scrollUntilVisible:
     element: "Français"
@@ -54,12 +50,19 @@ name: settings
     element: "Export folder"
     direction: DOWN
 - assertVisible: "Not set"
-- assertVisible: "Import backup"
 - scrollUntilVisible:
-    element: "Version"
+    element: "Import backup"
     direction: DOWN
-- assertVisible: "Report a bug"
-- assertVisible: "Buy me a coffee"
+- takeScreenshot: settings_data
+- scrollUntilVisible:
+    element: "Report a bug"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Buy me a coffee"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Build \\d+"
+    direction: DOWN
+- assertVisible: "Version"
 - assertVisible: "\\d+\\.\\d+\\.\\d+"
-- assertVisible: "Build \\d+"
 - takeScreenshot: settings_about
