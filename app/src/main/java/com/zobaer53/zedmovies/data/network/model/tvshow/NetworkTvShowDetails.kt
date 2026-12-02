@@ -5,9 +5,6 @@ package com.zobaer53.zedmovies.data.network.model.tvshow
 import com.zobaer53.zedmovies.data.network.model.common.NetworkCredits
 import com.zobaer53.zedmovies.data.network.model.common.NetworkVideos
 import com.zobaer53.zedmovies.data.network.model.common.NetworkGenre
-import com.zobaer53.zedmovies.data.network.model.common.NetworkProductionCompany
-import com.zobaer53.zedmovies.data.network.model.common.NetworkProductionCountry
-import com.zobaer53.zedmovies.data.network.model.common.NetworkSpokenLanguage
 import com.zobaer53.zedmovies.data.network.serializer.LocalDateSerializer
 import com.zobaer53.zedmovies.data.network.util.Constants
 import kotlinx.datetime.LocalDate
@@ -28,8 +25,6 @@ data class NetworkTvShowDetails(
     @SerialName(Constants.Fields.BACKDROP_PATH)
     val backdropPath: String?,
 
-    @SerialName(Constants.Fields.CREATED_BY)
-    val createdBy: List<NetworkCreatedBy>,
 
     @SerialName(Constants.Fields.CREDITS)
     val credits: NetworkCredits,
@@ -60,14 +55,8 @@ data class NetworkTvShowDetails(
     @SerialName(Constants.Fields.LAST_AIR_DATE)
     val lastAirDate: LocalDate?,
 
-    @SerialName(Constants.Fields.LAST_EPISODE_TO_AIR)
-    val lastEpisodeToAir: NetworkEpisode?,
 
-    @SerialName(Constants.Fields.NETWORKS)
-    val organizations: List<NetworkOrganization>,
 
-    @SerialName(Constants.Fields.NEXT_EPISODE_TO_AIR)
-    val nextEpisodeToAir: NetworkEpisode?,
 
     @SerialName(Constants.Fields.NUMBER_OF_EPISODES)
     val numberOfEpisodes: Int,
@@ -93,17 +82,9 @@ data class NetworkTvShowDetails(
     @SerialName(Constants.Fields.POSTER_PATH)
     val posterPath: String?,
 
-    @SerialName(Constants.Fields.PRODUCTION_COMPANIES)
-    val productionCompanies: List<NetworkProductionCompany>,
 
-    @SerialName(Constants.Fields.PRODUCTION_COUNTRIES)
-    val productionCountries: List<NetworkProductionCountry>,
 
-    @SerialName(Constants.Fields.SEASONS)
-    val seasons: List<NetworkSeason>,
 
-    @SerialName(Constants.Fields.SPOKEN_LANGUAGES)
-    val spokenLanguages: List<NetworkSpokenLanguage>,
 
     @SerialName(Constants.Fields.STATUS)
     val status: String,
