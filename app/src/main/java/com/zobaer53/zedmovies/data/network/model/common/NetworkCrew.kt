@@ -12,32 +12,32 @@ data class NetworkCrew(
     val id: Int,
 
     @SerialName(Constants.Fields.ADULT)
-    val adult: Boolean,
+    val adult: Boolean = false,
 
     @SerialName(Constants.Fields.CREDIT_ID)
-    val creditId: String,
+    val creditId: String = "",
 
     @SerialName(Constants.Fields.DEPARTMENT)
-    val department: String,
+    val department: String = "",
 
     @SerialName(Constants.Fields.GENDER)
-    val gender: Int?,
+    val gender: Int? = null,
 
     @SerialName(Constants.Fields.JOB)
-    val job: String,
+    val job: String = "",
 
     @SerialName(Constants.Fields.KNOWN_FOR_DEPARTMENT)
-    val knownForDepartment: String,
+    val knownForDepartment: String = "",
 
     @SerialName(Constants.Fields.NAME)
-    val name: String,
+    val name: String = "",
 
     @SerialName(Constants.Fields.ORIGINAL_NAME)
-    val originalName: String,
+    val originalName: String = "",
 
     @SerialName(Constants.Fields.POPULARITY)
-    val popularity: Double,
+    val popularity: Double = 0.0,
 
     @SerialName(Constants.Fields.PROFILE_PATH)
-    val profilePath: String?
+    val profilePath: String? = null
 )

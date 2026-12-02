@@ -5,9 +5,6 @@ package com.zobaer53.zedmovies.data.network.model.movie
 import com.zobaer53.zedmovies.data.network.model.common.NetworkCredits
 import com.zobaer53.zedmovies.data.network.model.common.NetworkVideos
 import com.zobaer53.zedmovies.data.network.model.common.NetworkGenre
-import com.zobaer53.zedmovies.data.network.model.common.NetworkProductionCompany
-import com.zobaer53.zedmovies.data.network.model.common.NetworkProductionCountry
-import com.zobaer53.zedmovies.data.network.model.common.NetworkSpokenLanguage
 import com.zobaer53.zedmovies.data.network.serializer.LocalDateSerializer
 import com.zobaer53.zedmovies.data.network.util.Constants
 import kotlinx.datetime.LocalDate
@@ -20,80 +17,72 @@ data class NetworkMovieDetails(
     val id: Int,
 
     @SerialName(Constants.Fields.ADULT)
-    val adult: Boolean,
+    val adult: Boolean = false,
 
     @SerialName(Constants.Fields.BACKDROP_PATH)
-    val backdropPath: String?,
+    val backdropPath: String? = null,
 
-    @SerialName(Constants.Fields.BELONGS_TO_COLLECTION)
-    val belongsToCollection: NetworkBelongsToCollection?,
 
     @SerialName(Constants.Fields.BUDGET)
-    val budget: Int,
+    val budget: Int = 0,
 
     @SerialName(Constants.Fields.GENRES)
-    val genres: List<NetworkGenre>,
+    val genres: List<NetworkGenre> = emptyList(),
 
     @SerialName(Constants.Fields.HOMEPAGE)
-    val homepage: String?,
+    val homepage: String? = null,
 
     @SerialName(Constants.Fields.IMDB_ID)
-    val imdbId: String?,
+    val imdbId: String? = null,
 
     @SerialName(Constants.Fields.ORIGINAL_LANGUAGE)
-    val originalLanguage: String,
+    val originalLanguage: String = "",
 
     @SerialName(Constants.Fields.ORIGINAL_TITLE)
-    val originalTitle: String,
+    val originalTitle: String = "",
 
     @SerialName(Constants.Fields.OVERVIEW)
-    val overview: String,
+    val overview: String = "",
 
     @SerialName(Constants.Fields.POPULARITY)
-    val popularity: Double,
+    val popularity: Double = 0.0,
 
     @SerialName(Constants.Fields.POSTER_PATH)
-    val posterPath: String?,
+    val posterPath: String? = null,
 
-    @SerialName(Constants.Fields.PRODUCTION_COMPANIES)
-    val productionCompanies: List<NetworkProductionCompany>,
 
-    @SerialName(Constants.Fields.PRODUCTION_COUNTRIES)
-    val productionCountries: List<NetworkProductionCountry>,
 
     @Serializable(LocalDateSerializer::class)
     @SerialName(Constants.Fields.RELEASE_DATE)
-    val releaseDate: LocalDate?,
+    val releaseDate: LocalDate? = null,
 
     @SerialName(Constants.Fields.REVENUE)
-    val revenue: Long,
+    val revenue: Long = 0L,
 
     @SerialName(Constants.Fields.RUNTIME)
-    val runtime: Int?,
+    val runtime: Int? = null,
 
-    @SerialName(Constants.Fields.SPOKEN_LANGUAGES)
-    val spokenLanguages: List<NetworkSpokenLanguage>,
 
     @SerialName(Constants.Fields.STATUS)
-    val status: String,
+    val status: String = "",
 
     @SerialName(Constants.Fields.TAGLINE)
-    val tagline: String?,
+    val tagline: String? = null,
 
     @SerialName(Constants.Fields.TITLE)
     val title: String,
 
     @SerialName(Constants.Fields.VIDEO)
-    val video: Boolean,
+    val video: Boolean = false,
 
     @SerialName(Constants.Fields.VOTE_AVERAGE)
-    val voteAverage: Double,
+    val voteAverage: Double = 0.0,
 
     @SerialName(Constants.Fields.VOTE_COUNT)
-    val voteCount: Int,
+    val voteCount: Int = 0,
 
     @SerialName(Constants.Fields.CREDITS)
-    val credits: NetworkCredits,
+    val credits: NetworkCredits = NetworkCredits(),
 
     @SerialName(Constants.Fields.VIDEOS)
     val videos: NetworkVideos? = null

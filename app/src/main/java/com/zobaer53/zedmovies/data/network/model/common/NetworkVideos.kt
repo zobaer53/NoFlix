@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NetworkVideos(
     @SerialName(Constants.Fields.RESULTS)
-    val results: List<NetworkVideo>
+    val results: List<NetworkVideo> = emptyList()
 )
 
 @Serializable
@@ -16,13 +16,13 @@ data class NetworkVideo(
     val language: String? = null,
 
     @SerialName(Constants.Fields.KEY)
-    val key: String,
+    val key: String = "",
 
     @SerialName(Constants.Fields.SITE)
-    val site: String,
+    val site: String = "",
 
     @SerialName(Constants.Fields.TYPE)
-    val type: String,
+    val type: String = "",
 
     @SerialName(Constants.Fields.OFFICIAL)
     val official: Boolean = false

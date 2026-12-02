@@ -8,8 +8,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class NetworkCredits(
     @SerialName(Constants.Fields.CAST)
-    val cast: List<NetworkCast>,
+    val cast: List<NetworkCast> = emptyList(),
 
     @SerialName(Constants.Fields.CREW)
-    val crew: List<NetworkCrew>
+    val crew: List<NetworkCrew> = emptyList()
 )

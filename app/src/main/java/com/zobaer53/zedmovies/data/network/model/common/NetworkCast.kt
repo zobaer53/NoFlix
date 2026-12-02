@@ -11,33 +11,33 @@ data class NetworkCast(
     val id: Int,
 
     @SerialName(Constants.Fields.NAME)
-    val name: String,
+    val name: String = "",
 
     @SerialName(Constants.Fields.ADULT)
-    val adult: Boolean,
+    val adult: Boolean = false,
 
 
     @SerialName(Constants.Fields.CHARACTER)
-    val character: String,
+    val character: String = "",
 
     @SerialName(Constants.Fields.CREDIT_ID)
-    val creditId: String,
+    val creditId: String = "",
 
     @SerialName(Constants.Fields.GENDER)
-    val gender: Int?,
+    val gender: Int? = null,
 
     @SerialName(Constants.Fields.KNOWN_FOR_DEPARTMENT)
-    val knownForDepartment: String,
+    val knownForDepartment: String = "",
 
     @SerialName(Constants.Fields.ORDER)
-    val order: Int,
+    val order: Int = 0,
 
     @SerialName(Constants.Fields.ORIGINAL_NAME)
-    val originalName: String,
+    val originalName: String = "",
 
     @SerialName(Constants.Fields.POPULARITY)
-    val popularity: Double,
+    val popularity: Double = 0.0,
 
     @SerialName(Constants.Fields.PROFILE_PATH)
-    val profilePath: String?
+    val profilePath: String? = null
 )
