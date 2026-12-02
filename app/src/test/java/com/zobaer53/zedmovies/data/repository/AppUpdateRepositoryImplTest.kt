@@ -30,8 +30,9 @@ import org.junit.rules.TemporaryFolder
  * leaves no partial file behind, a download started right after a cancel still works, and a check
  * never disturbs one in progress.
  *
- * The server throttles its first response so a test can cancel mid-download; later responses are
- * instant, which is what makes the "download again" test fast.
+ * The server throttles its first response so a test can cancel mid-download, and one endpoint
+ * stalls after its first chunk so a cancel has to close the socket rather than wait out the read
+ * timeout; later responses are instant, which is what makes the "download again" test fast.
  */
 class AppUpdateRepositoryImplTest {
 
@@ -45,6 +46,7 @@ class AppUpdateRepositoryImplTest {
     private lateinit var release: AppRelease
     private val dispatcher = Executors.newCachedThreadPool().asCoroutineDispatcher()
     private val slowFirstRequest = AtomicBoolean(true)
+    private val stallFirstRequest = AtomicBoolean(true)
     private val apkBytes = ByteArray(ApkSizeBytes) { (it % 251).toByte() }
 
     @Before
@@ -54,6 +56,7 @@ class AppUpdateRepositoryImplTest {
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             executor = serverExecutor
             createContext("/$ApkName", ::serveApk)
+            createContext("/$StalledApkName", ::serveStalledApk)
             start()
         }
         release = AppRelease(
@@ -120,6 +123,40 @@ class AppUpdateRepositoryImplTest {
     }
 
     @Test
+    fun `cancelling a stalled download aborts it and the next one takes the lock`() {
+        val stalled = release.copy(assetUrl = "http://127.0.0.1:${server.address.port}/$StalledApkName")
+        val tempFile = cache.tempFile(stalled)
+        repository.startDownload(stalled)
+        // The server sent its first chunk and then went silent, so the read in flight is blocked
+        // in the socket: where a cancelled job alone would sit until the read timeout expired.
+        awaitState { it is AppUpdateState.Downloading && it.downloadedBytes > 0 }
+        assertTrue("the stalled download never wrote its partial file", tempFile.isFile)
+
+        val cancelledAt = System.currentTimeMillis()
+        repository.cancelDownload()
+        // The UI flips synchronously, before the socket has even closed.
+        assertEquals(AppUpdateState.Available(stalled), repository.state.value)
+
+        // Straight into the next download, without waiting for the .tmp file to go: it has to
+        // take the lock from the cancelled download, which only lets go once its socket closes.
+        repository.downloadUpdate()
+
+        val ready = awaitState(CancelTimeoutMillis) { it is AppUpdateState.ReadyToInstall }
+            as AppUpdateState.ReadyToInstall
+        val elapsedMillis = System.currentTimeMillis() - cancelledAt
+
+        assertEquals(stalled, ready.release)
+        assertTrue(
+            "the cancelled download held the lock for $elapsedMillis ms",
+            elapsedMillis < CancelTimeoutMillis
+        )
+        assertEquals(ApkSizeBytes.toLong(), ready.apkFile.length())
+        assertArrayEquals(apkBytes, ready.apkFile.readBytes())
+        assertFalse("the partial file was not moved into place", cache.tempFile(stalled).exists())
+        assertEquals(ready, repository.state.value)
+    }
+
+    @Test
     fun `a check does not disturb a download in progress`() = runBlocking {
         val tempFile = cache.tempFile(release)
         repository.startDownload(release)
@@ -165,7 +202,10 @@ class AppUpdateRepositoryImplTest {
 
     /** Streams [apkBytes], slowly for the first request so a test can cancel in the middle. */
     private fun serveApk(exchange: HttpExchange) {
-        val slow = slowFirstRequest.getAndSet(false)
+        serveFully(exchange, slow = slowFirstRequest.getAndSet(false))
+    }
+
+    private fun serveFully(exchange: HttpExchange, slow: Boolean) {
         try {
             exchange.sendResponseHeaders(HttpOk, ApkSizeBytes.toLong())
             exchange.responseBody.use { output ->
@@ -180,6 +220,28 @@ class AppUpdateRepositoryImplTest {
             }
         } catch (cancelled: IOException) {
             // The app cancelled the download and closed the connection: nothing left to send.
+        }
+    }
+
+    /**
+     * Sends one chunk and then goes silent until the client hangs up (or the test tears the
+     * server down): the app's next read blocks in the socket, not on a timer.
+     */
+    private fun serveStalledApk(exchange: HttpExchange) {
+        if (!stallFirstRequest.getAndSet(false)) {
+            serveFully(exchange, slow = false)
+            return
+        }
+        try {
+            exchange.sendResponseHeaders(HttpOk, ApkSizeBytes.toLong())
+            val output = exchange.responseBody
+            output.write(apkBytes, 0, StalledChunkBytes)
+            output.flush()
+            while (true) Thread.sleep(StallPollMillis)
+        } catch (closed: IOException) {
+            // The client hung up, which is exactly what the test asserts.
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
         }
     }
 
@@ -202,10 +264,15 @@ class AppUpdateRepositoryImplTest {
         const val ApkSizeBytes = 512 * 1024
         const val ChunkSizeBytes = 8 * 1024
         const val SlowChunkMillis = 100L
+
+        /** Enough to report progress before the server stalls, far short of the whole APK. */
+        const val StalledChunkBytes = 256 * 1024
+        const val StallPollMillis = 50L
         const val PollMillis = 10L
         const val DefaultTimeoutMillis = 10_000L
         const val CancelTimeoutMillis = 2_000L
         const val HttpOk = 200
         const val ApkName = "NoFlix.apk"
+        const val StalledApkName = "stalled.apk"
     }
 }

@@ -21,6 +21,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import okhttp3.Call
 import okhttp3.Request
 import retrofit2.HttpException
 
@@ -60,6 +63,14 @@ class AppUpdateRepositoryImpl @Inject constructor(
     /** Guards [downloadJob]; the UI thread starts and cancels downloads from several call sites. */
     private val downloadLock = Any()
     private var downloadJob: Job? = null
+
+    /**
+     * The download's call while it is in flight. Cancelling the job alone doesn't stop a thread
+     * blocked in [java.io.InputStream.read]: only closing the socket does, and that is what
+     * [cancelDownload] needs to do the moment the user taps Cancel.
+     */
+    @Volatile
+    private var activeCall: Call? = null
 
     private val _state = MutableStateFlow<AppUpdateState>(AppUpdateState.Idle)
     override val state: StateFlow<AppUpdateState> = _state.asStateFlow()
@@ -111,6 +122,9 @@ class AppUpdateRepositoryImpl @Inject constructor(
     override fun cancelDownload() {
         val job = synchronized(downloadLock) { downloadJob }
         job?.cancel()
+        // Cancelling the job doesn't unblock a read already waiting on the socket: closing the
+        // call does, and only then can the download release the lock the next one waits for.
+        activeCall?.cancel()
         // Flip the UI right away instead of waiting for the socket to close; the download itself
         // then deletes its partial file and repeats the same state.
         val current = _state.value
@@ -165,7 +179,7 @@ class AppUpdateRepositoryImpl @Inject constructor(
             val tempFile = cache.tempFile(release)
             try {
                 cache.prepareDownload(release)
-                _state.value = AppUpdateState.Downloading(release, 0f, 0, release.assetSize)
+                reportProgress(release, 0, release.assetSize)
                 downloadTo(release, tempFile)
                 if (release.assetSize > 0 && tempFile.length() != release.assetSize) {
                     throw IOException("Downloaded ${tempFile.length()} bytes, expected ${release.assetSize}")
@@ -187,26 +201,33 @@ class AppUpdateRepositoryImpl @Inject constructor(
         }
     }
 
-    private suspend fun downloadTo(release: AppRelease, targetFile: File) {
+    private suspend fun downloadTo(release: AppRelease, targetFile: File) = coroutineScope {
         val request = Request.Builder().url(release.assetUrl).build()
         val call = gitHubApi.client.newCall(request)
-        // Cancelling the job cancels the call too: a blocking read would otherwise keep the job
-        // writing to the .tmp file until the whole APK had arrived.
-        val onCompletion = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
-            if (cause != null) call.cancel()
+        // A thread blocked in a read only notices a cancel when the socket closes, so both ways a
+        // download can be cancelled close it at once: cancelDownload() through activeCall, and
+        // this child job when the download's own scope is cancelled instead.
+        val watcher = launch {
+            try {
+                awaitCancellation()
+            } finally {
+                call.cancel()
+            }
         }
+        activeCall = call
         try {
             call.execute().use { response ->
                 if (!response.isSuccessful) throw IOException("GitHub answered ${response.code}")
                 val body = response.body
                 val totalBytes = body.contentLength().takeIf { it > 0 } ?: release.assetSize
-                // GitHub reports the asset's size; when neither it nor the response did, stop at
-                // a ceiling instead of letting an endless response fill the disk.
-                val limitBytes = when {
-                    release.assetSize > 0 -> release.assetSize
-                    totalBytes > 0 -> totalBytes
-                    else -> MaxDownloadBytes
+                // The ceiling holds even when a size was declared: a server that announces more
+                // than the ceiling must not be able to talk the download past it.
+                if (totalBytes > MaxDownloadBytes) {
+                    throw IOException("The APK is larger than $MaxDownloadBytes bytes")
                 }
+                // When neither GitHub nor the response reported a size, stop at the ceiling
+                // instead of letting an endless response fill the disk.
+                val limitBytes = if (totalBytes > 0) totalBytes else MaxDownloadBytes
                 reportProgress(release, 0, totalBytes)
 
                 body.byteStream().use { input ->
@@ -238,12 +259,18 @@ class AppUpdateRepositoryImpl @Inject constructor(
                 }
             }
         } finally {
-            onCompletion?.dispose()
+            if (activeCall === call) activeCall = null
+            // Its own finally closes the call; this just stops the child from outliving the download.
+            watcher.cancel()
         }
     }
 
-    /** Throttled by the caller: a StateFlow write per read buffer would recompose the UI for nothing. */
-    private fun reportProgress(release: AppRelease, downloadedBytes: Long, totalBytes: Long) {
+    /**
+     * Throttled by the caller: a StateFlow write per read buffer would recompose the UI for
+     * nothing. A cancelled download must not repaint the progress bar for one last frame either.
+     */
+    private suspend fun reportProgress(release: AppRelease, downloadedBytes: Long, totalBytes: Long) {
+        if (!currentCoroutineContext().isActive) return
         val fraction = if (totalBytes > 0) {
             (downloadedBytes.toDouble() / totalBytes).toFloat().coerceIn(0f, 1f)
         } else {
@@ -299,5 +326,8 @@ private const val HttpNotFound = 404
 private const val HttpForbidden = 403
 private const val HttpTooManyRequests = 429
 
-/** Only used when neither GitHub nor the response reported the APK's size. */
+/**
+ * The most an update may ever be, whether or not a size was declared: an APK that large is not
+ * an update, and downloading it would only fill the cache.
+ */
 private const val MaxDownloadBytes = 200L * 1024 * 1024
