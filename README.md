@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://github.com/zobaer53/NoFlix/releases/latest/download/NoFlix.apk"><img alt="Download NoFlix APK" src="https://img.shields.io/badge/Download-APK-12CDD9?style=for-the-badge&logo=android&logoColor=white"/></a>
   <a href="https://zobaer53.github.io/NoFlix/"><img alt="NoFlix website" src="https://img.shields.io/badge/Website-NoFlix-6647F0?style=for-the-badge&logo=googlechrome&logoColor=white"/></a>
+  <a href="https://buymeacoffee.com/zobaer53"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"/></a>
 </p>
 
 <p align="center">
@@ -135,6 +136,12 @@ NoFlix follows the [official Android architecture guidance](https://developer.an
    ```
 3. Install **CMake 3.22.1** and **NDK r28c** (`28.2.13676358`) from *SDK Manager → SDK Tools*. The native ad-block library needs them.
 4. Run `./gradlew :app:installDebug` or press Run in Android Studio.
+
+## Support NoFlix
+
+NoFlix is free, with no ads and no in-app purchases, and it stays that way. If it saves you from ads, you can buy me a coffee. It pays for the time spent fixing bugs, keeping the app working on new Android versions and building the features you ask for.
+
+<a href="https://buymeacoffee.com/zobaer53"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="50"/></a>
 
 ## Contributing
 

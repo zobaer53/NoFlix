@@ -133,6 +133,9 @@
     .btn svg { width: 20px; height: 20px; flex: none; }
     .btn-primary { background: var(--accent); color: #0E0D0D; box-shadow: 0 8px 24px rgba(18, 205, 217, .3); }
     .btn-secondary { background: rgba(255, 255, 255, .08); color: var(--text); border: 1px solid rgba(255, 255, 255, .14); }
+    .btn-coffee { background: #FFDD00; color: #0E0D0D; box-shadow: 0 8px 24px rgba(255, 221, 0, .25); }
+    .support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+    .support p { margin: 0; color: var(--muted); max-width: 40em; }
     .note { color: var(--muted); font-size: .9rem; margin: 0; }
     .phones { position: relative; display: flex; justify-content: center; }
     .phone {
@@ -235,6 +238,7 @@
           <a href="#install">Install</a>
           <a href="#faq">FAQ</a>
           <a href="https://github.com/zobaer53/NoFlix">GitHub</a>
+          <a href="#support">Support</a>
         </div>
       </nav>
 
@@ -399,7 +403,20 @@
       </div>
     </section>
 
-    <section class="alt" aria-labelledby="disclaimer-title">
+    <section id="support" class="alt">
+      <div class="wrap support">
+        <div>
+          <h2>Support NoFlix</h2>
+          <p>NoFlix is free, with no ads and no in-app purchases, and it stays that way. If it saves you from ads, you can buy me a coffee. It pays for the time spent fixing bugs, keeping the app working on new Android versions and building the features you ask for.</p>
+        </div>
+        <a class="btn btn-coffee" href="https://buymeacoffee.com/zobaer53">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8Z"/><path d="M6 2v2m4-2v2m4-2v2"/></svg>
+          Buy me a coffee
+        </a>
+      </div>
+    </section>
+
+    <section aria-labelledby="disclaimer-title">
       <div class="wrap">
         <h2 id="disclaimer-title">Disclaimer</h2>
         <p class="disclaimer">NoFlix does not host, upload or store any video files. Movie and TV metadata comes from the TMDB API, and playback loads publicly available third-party web pages. This product uses the TMDB API but is not endorsed or certified by TMDB. You are responsible for complying with the laws in your country.</p>
@@ -410,7 +427,7 @@
   <footer>
     <div class="wrap">
       <span>© 2023–2026 <a href="https://github.com/zobaer53">Zobaer Hossain</a> · Apache 2.0</span>
-      <span><a href="https://github.com/zobaer53/NoFlix">Source code</a> · <a href="https://github.com/zobaer53/NoFlix/releases">Releases</a> · <a href="https://github.com/zobaer53/NoFlix/issues">Report an issue</a></span>
+      <span><a href="https://github.com/zobaer53/NoFlix">Source code</a> · <a href="https://github.com/zobaer53/NoFlix/releases">Releases</a> · <a href="https://github.com/zobaer53/NoFlix/issues">Report an issue</a> · <a href="https://buymeacoffee.com/zobaer53">Buy me a coffee</a></span>
     </div>
   </footer>
 </body>
