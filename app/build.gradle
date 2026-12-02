@@ -32,6 +32,13 @@ android {
         Properties properties = new Properties()
         properties.load(project.rootProject.file("local.properties").newDataInputStream())
         buildConfigField "String","API_KEY","\"${properties.getProperty("API_KEY")}\""
+        // The streaming site's origin, e.g. https://example.cc, is kept out of the repo.
+        // The player derives everything else it needs about the site from this URL.
+        String streamBaseUrl = properties.getProperty("STREAM_BASE_URL")?.trim()?.replaceAll('/+$', '')
+        if (!streamBaseUrl?.matches('https://[^/?#]+')) {
+            throw new GradleException("local.properties needs STREAM_BASE_URL=https://<host> (the streaming site's origin)")
+        }
+        buildConfigField "String","STREAM_BASE_URL","\"${streamBaseUrl}\""
     }
 
     signingConfigs {

@@ -10,7 +10,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 
 /** The localStorage key the stream site keeps its resume data under. */
-const val STREAM_WATCH_PROGRESS_KEY = "example_watch_progress_v1"
+val STREAM_WATCH_PROGRESS_KEY = "${STREAM_SITE_NAME}_watch_progress_v1"
 
 /** Signal posted by the stream page when a video is actively decoding and rendering frames. */
 data class PlaybackActiveSignal(

@@ -7,7 +7,7 @@
 # as is. versionCode is derived from the version (X*10000 + Y*100 + Z), so it
 # always increases and installs update over older releases.
 #
-# Required repository secrets: API_KEY, RELEASE_KEYSTORE_BASE64,
+# Required repository secrets: API_KEY, STREAM_BASE_URL, RELEASE_KEYSTORE_BASE64,
 # RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD.
 name: Release
 
@@ -73,6 +73,7 @@ jobs:
       - name: Set up signing and API key
         env:
           API_KEY: ${{ secrets.API_KEY }}
+          STREAM_BASE_URL: ${{ secrets.STREAM_BASE_URL }}
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -82,6 +83,7 @@ jobs:
           {
             echo "sdk.dir=$ANDROID_HOME"
             echo "API_KEY=$API_KEY"
+            echo "STREAM_BASE_URL=$STREAM_BASE_URL"
             echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks"
             echo "RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD"
             echo "RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS"

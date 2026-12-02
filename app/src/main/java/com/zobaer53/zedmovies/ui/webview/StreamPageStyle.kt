@@ -5,18 +5,12 @@ import kotlinx.serialization.json.Json
 import org.json.JSONObject
 
 /** Allowed origin rules for WebMessageListener and DocumentStartScript. */
-val STREAM_ALLOWED_ORIGIN_RULES = setOf(
-    STREAM_BASE_URL,
-    "https://*.example.cc",
-    "https://example.com",
-    "https://*.example.com",
-    "https://example.xyz",
-    "https://*.example.xyz",
-    "https://example.to",
-    "https://*.example.to",
-    "https://example.net",
-    "https://*.example.net"
-)
+val STREAM_ALLOWED_ORIGIN_RULES: Set<String> =
+    setOf(STREAM_BASE_URL) + listOf("cc", "com", "xyz", "to", "net").flatMap { tld ->
+        listOf("https://$STREAM_SITE_NAME.$tld", "https://*.$STREAM_SITE_NAME.$tld")
+    }
+
+private val STREAM_WELCOME_SEEN_KEY = "${STREAM_SITE_NAME}_welcome_seen"
 
 /** The JS object the stream site's pages post its resume data to (see [STREAM_DOCUMENT_START_SCRIPT]). */
 const val STREAM_BRIDGE_NAME = "NoFlixBridge"
@@ -79,8 +73,8 @@ internal fun streamOpenPlayerScript(watchUrl: String, fallback: String, replace:
 val STREAM_DOCUMENT_START_SCRIPT = """
 (function () {
   try {
-    sessionStorage.setItem('example_welcome_seen', 'true');
-    localStorage.setItem('example_welcome_seen', 'true');
+    sessionStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
+    localStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
     var p = location.pathname || '';
     if (p.indexOf('/watch/') === 0 || p.indexOf('/embed') === 0) {
       document.documentElement.classList.add('nfx-watch');
@@ -113,7 +107,7 @@ val STREAM_DOCUMENT_START_SCRIPT = """
   }
   function schedule() { if (!timer) timer = setTimeout(post, 1000); }
   window.addEventListener('storage', function (e) { if (e.key === key) schedule(); });
-  window.addEventListener('example:progress_updated', schedule);
+  window.addEventListener('$STREAM_SITE_NAME:progress_updated', schedule);
   window.addEventListener('load', schedule);
   window.addEventListener('pagehide', post);
 
@@ -260,8 +254,8 @@ html.nfx-watch iframe[data-testid="player-iframe"] {
 val STREAM_PAGE_SCRIPT = """
 (function () {
   try {
-    sessionStorage.setItem('example_welcome_seen', 'true');
-    localStorage.setItem('example_welcome_seen', 'true');
+    sessionStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
+    localStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
   } catch (e) {}
   var d = document;
   if (!d.getElementById('nfx-style')) {

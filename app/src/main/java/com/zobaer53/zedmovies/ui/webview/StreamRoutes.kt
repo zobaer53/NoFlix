@@ -1,6 +1,19 @@
 package com.zobaer53.zedmovies.ui.webview
 
-const val STREAM_BASE_URL = "https://example.cc"
+import com.zobaer53.zedmovies.BuildConfig
+
+/** The streaming site's origin, from `STREAM_BASE_URL` in local.properties (see app/build.gradle). */
+const val STREAM_BASE_URL = BuildConfig.STREAM_BASE_URL
+
+/**
+ * The site's name: the first label of its host, without `www.`. Its mirrors share it under other
+ * TLDs, and it prefixes the keys and events the site uses in the page.
+ */
+val STREAM_SITE_NAME: String = streamSiteName(STREAM_BASE_URL)
+
+internal fun streamSiteName(baseUrl: String): String =
+    baseUrl.substringAfter("://").substringBefore('/').substringBefore(':')
+        .removePrefix("www.").substringBefore('.').lowercase()
 
 /** A TV episode on the stream site, at `/embed/<tmdbId>/<season>/<episode>` or `/watch/<tmdbId>/<season>/<episode>`. */
 data class StreamEpisode(
@@ -91,8 +104,11 @@ fun isStreamWatchUrl(url: String?): Boolean {
     return path.startsWith("/watch/") || path.startsWith("/embed/") || path == "/embed"
 }
 
-// Matches example domains (e.g. example.cc, example.xyz, www.example.cc) regardless of TLD.
-private val StreamHostRegex = Regex("""^(?:[a-zA-Z0-9-]+\.)*example(?:\.[a-zA-Z0-9-]+)?$""", RegexOption.IGNORE_CASE)
+// Matches the site's domains under any TLD and subdomain (<name>.cc, www.<name>.xyz, …).
+private val StreamHostRegex = Regex(
+    """^(?:[a-zA-Z0-9-]+\.)*${Regex.escape(STREAM_SITE_NAME)}(?:\.[a-zA-Z0-9-]+)?$""",
+    RegexOption.IGNORE_CASE
+)
 
 fun isStreamHost(host: String?): Boolean =
     host != null && StreamHostRegex.matches(host)

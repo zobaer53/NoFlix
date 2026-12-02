@@ -8,6 +8,13 @@ import org.junit.Test
 
 class StreamRoutesTest {
     @Test
+    fun `the site name is the first label of the host`() {
+        assertEquals("example", streamSiteName("https://example.cc"))
+        assertEquals("example", streamSiteName("https://www.Example.xyz:8443"))
+        assertEquals("example", streamSiteName("https://example.to/embed/1"))
+    }
+
+    @Test
     fun `episode pages are parsed`() {
         assertEquals(StreamEpisode(1396, 2, 3), parseStreamEpisode("$STREAM_BASE_URL/watch/1396/2/3"))
         assertEquals(StreamEpisode(1396, 2, 3), parseStreamEpisode("$STREAM_BASE_URL/watch/1396/2/3/"))
@@ -17,14 +24,14 @@ class StreamRoutesTest {
         assertEquals(StreamEpisode(1396, 2, 3), parseStreamEpisode("$STREAM_BASE_URL/embed/1396/2/3/"))
         assertEquals(StreamEpisode(1396, 2, 3), parseStreamEpisode("$STREAM_BASE_URL/embed/tv/1396/2/3"))
         assertEquals(StreamEpisode(1396, 2, 3), parseStreamEpisode("$STREAM_BASE_URL/embed/1396/2/3?t=120#x"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.example.xyz/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://example.xyz/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://example.cc/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.example.cc/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://example.com/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.example.com/watch/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://example.cc/embed/1/1/1"))
-        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://example.xyz/embed/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.$STREAM_SITE_NAME.xyz/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://$STREAM_SITE_NAME.xyz/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://$STREAM_SITE_NAME.cc/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.$STREAM_SITE_NAME.cc/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://$STREAM_SITE_NAME.com/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://www.$STREAM_SITE_NAME.com/watch/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://$STREAM_SITE_NAME.cc/embed/1/1/1"))
+        assertEquals(StreamEpisode(1, 1, 1), parseStreamEpisode("https://$STREAM_SITE_NAME.xyz/embed/1/1/1"))
     }
 
     @Test
@@ -42,9 +49,9 @@ class StreamRoutesTest {
         assertNull(parseStreamEpisode("$STREAM_BASE_URL/watch/99999999999/2/3"))
         assertNull(parseStreamEpisode("https://example.com/watch/1396/2/3"))
         assertNull(parseStreamEpisode("https://example.com/embed/1396/2/3"))
-        assertNull(parseStreamEpisode("https://notexample.xyz/watch/1396/2/3"))
-        assertNull(parseStreamEpisode("https://notexample.cc/watch/1396/2/3"))
-        assertNull(parseStreamEpisode("https://fake-example.cc/watch/1396/2/3"))
+        assertNull(parseStreamEpisode("https://not$STREAM_SITE_NAME.xyz/watch/1396/2/3"))
+        assertNull(parseStreamEpisode("https://not$STREAM_SITE_NAME.cc/watch/1396/2/3"))
+        assertNull(parseStreamEpisode("https://fake-$STREAM_SITE_NAME.cc/watch/1396/2/3"))
         assertNull(parseStreamEpisode("about:blank"))
     }
 
@@ -84,7 +91,7 @@ class StreamRoutesTest {
             "$STREAM_BASE_URL/embed/movie/1396",
             "$STREAM_BASE_URL/tv/1396",
             "$STREAM_BASE_URL/tv/1396/?season=2",
-            "https://www.example.xyz/embed/1396/1/1"
+            "https://www.$STREAM_SITE_NAME.xyz/embed/1396/1/1"
         )
         for (url in allowed) assertEquals(url, StreamPageAccess.Allowed, streamPageAccess(url, 1396))
     }
@@ -126,7 +133,7 @@ class StreamRoutesTest {
         )
         assertEquals(
             StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3"),
-            streamPageAccess("https://www.example.xyz/watch/1396/2/3/", 1396)
+            streamPageAccess("https://www.$STREAM_SITE_NAME.xyz/watch/1396/2/3/", 1396)
         )
         assertEquals(
             StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3?t=120"),
