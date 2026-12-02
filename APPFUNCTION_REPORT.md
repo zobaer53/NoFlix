@@ -2,6 +2,8 @@
 
 Branch `feature/appfunction-search`, tested 2026-11-05 on a Pixel 6a running Android 17 (API 37), with `androidx.appfunctions` 1.0.0-rc01.
 
+> **Update 2026-11-30:** this is the record of the first version. The app now uses 1.0.0 stable (identical code to rc01), and `search` has an optional `year`, returns the TMDB id, rating and a short plot, reads page 1 in one request instead of through `PagingDataPresenter`, and reports TMDB failures as `AppFunctionAppUnknownException`. Several limits below are fixed. The current state is in [`doc/appfunctions.md`](doc/appfunctions.md).
+
 ## 1. Result
 
 **Yes, it works end to end, with one important caveat.** NoFlix now exposes `search(query)` as an AppFunction. Android indexes it, and calling it from outside the app (`adb shell cmd app_function execute-app-function`) returns real TMDB results in 0.5–1.4 s warm and about 2 s cold. The app's UI never opens. Blank, missing, wrongly typed and unknown-function calls fail with clear error codes. The minified (R8) release build works too.
