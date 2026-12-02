@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
-    appfn:instructions="NoFlix browses movies and TV shows from The Movie Database.
-    Use 'search' to find movies and TV shows by title."
+    appfn:instructions="NoFlix is a movie and TV show guide built on The Movie Database (TMDB).
+    It can look up movies and TV shows by title and tell you their year, rating and plot."
     appfn:displayDescription="@string/app_function_description" />
