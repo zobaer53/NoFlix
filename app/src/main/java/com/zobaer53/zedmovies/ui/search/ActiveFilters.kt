@@ -126,7 +126,8 @@ internal fun NoFilterResults(
     val message = if (unmatchableGenres.isEmpty()) {
         stringResource(id = R.string.filters_no_results)
     } else {
-        val names = unmatchableGenres.sorted().map { it.displayName() }.joinToString()
+        val names = unmatchableGenres.sorted().map { it.displayName() }
+            .joinToString(separator = stringResource(id = R.string.list_separator))
         pluralStringResource(
             id = if (isTvShows) R.plurals.filters_not_a_tv_genre else R.plurals.filters_not_a_movie_genre,
             count = unmatchableGenres.size,

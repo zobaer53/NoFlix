@@ -174,7 +174,7 @@ internal fun DetailsItem(
                                 IconAndText(iconResourceId = R.drawable.ic_clock, text = runtime)
                                 IconAndText(
                                     iconResourceId = R.drawable.ic_film,
-                                    text = genres.joinToString(separator = GenreSeparator)
+                                    text = genres.joinToString(separator = stringResource(id = R.string.list_separator))
                                         .ifEmpty { stringResource(id = R.string.no_genre) }
                                 )
                             }
@@ -263,7 +263,6 @@ private const val BackdropTopScrimEnd = 0.2f
 /** From here down the backdrop fades out into the app background. */
 private const val BackdropFadeStart = 0.6f
 
-private const val GenreSeparator = ", "
 private const val PlaceholderText = ""
 private const val PlaceholderRating = 0.0
 

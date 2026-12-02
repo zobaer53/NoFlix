@@ -141,7 +141,7 @@ internal fun VerticalFeedItem(
                     )
                     VerticalFeedItemIconAndText(
                         iconResourceId = R.drawable.ic_film,
-                        text = genres.joinToString(separator = FeedItemGenreSeparator)
+                        text = genres.joinToString(separator = stringResource(id = R.string.list_separator))
                             .ifEmpty { stringResource(id = R.string.no_genre) }
                     )
                 }
