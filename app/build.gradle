@@ -119,6 +119,9 @@ dependencies {
     implementation libs.androidx.room.paging
     ksp libs.androidx.room.compiler
     implementation libs.androidx.datastore.preferences
+    // Backup: export folder (Storage Access Framework) and the auto-export worker.
+    implementation libs.androidx.documentfile
+    implementation libs.androidx.work.runtime.ktx
 
     implementation libs.kotlinx.coroutines.core
     implementation libs.kotlinx.coroutines.android

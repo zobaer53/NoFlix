@@ -16,6 +16,13 @@ interface WishlistDao {
     @Query("SELECT * FROM $WISHLIST WHERE media_type = :mediaType")
     fun getByMediaType(mediaType: MediaType.Wishlist): Flow<List<WishlistEntity>>
 
+    /** Every entry, oldest first (backup). */
+    @Query("SELECT * FROM $WISHLIST ORDER BY id")
+    fun observeAll(): Flow<List<WishlistEntity>>
+
+    @Query("SELECT * FROM $WISHLIST ORDER BY id")
+    suspend fun getAll(): List<WishlistEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(wishlist: WishlistEntity)
 
