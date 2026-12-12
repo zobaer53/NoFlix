@@ -57,6 +57,7 @@ internal fun AppUpdateItem(
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
     onRevalidate: () -> Unit,
+    onOpenReleasePage: () -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -202,6 +203,12 @@ internal fun AppUpdateItem(
                 )
             }
             is AppUpdateState.Error -> UpdateActions {
+                if (state.errorType == AppUpdateError.RATE_LIMITED) {
+                    UpdateTextButton(
+                        text = stringResource(id = R.string.update_open_release_page),
+                        onClick = onOpenReleasePage
+                    )
+                }
                 UpdateTextButton(
                     text = stringResource(id = R.string.retry),
                     onClick = if (state.release != null) onDownload else onCheckForUpdates

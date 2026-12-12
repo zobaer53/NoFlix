@@ -1,5 +1,6 @@
 package com.zobaer53.zedmovies.domain.repository
 
+import com.zobaer53.zedmovies.domain.model.update.AppRelease
 import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -20,6 +21,9 @@ interface AppUpdateRepository {
 
     /** Starts downloading the APK of the release found by [checkForUpdate]. */
     fun downloadUpdate()
+
+    /** Downloads [release], one the user picked on the release page rather than one checked. */
+    fun downloadRelease(release: AppRelease)
 
     /** Stops a download in progress and deletes its partial file. */
     fun cancelDownload()

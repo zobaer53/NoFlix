@@ -62,9 +62,6 @@ class AppUpdateRepositoryImplTest {
         release = AppRelease(
             version = AppVersion.parse("99.0.0")!!,
             tagName = "99.0.0",
-            name = "NoFlix 99.0.0",
-            body = "",
-            htmlUrl = "",
             assetUrl = "http://127.0.0.1:${server.address.port}/$ApkName",
             assetSize = ApkSizeBytes.toLong()
         )

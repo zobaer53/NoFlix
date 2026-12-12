@@ -228,6 +228,7 @@
     <string name="update_install">Install</string>
     <string name="update_error_offline">No internet connection. Check your connection and try again.</string>
     <string name="update_error_rate_limited">GitHub is limiting update checks right now. Try again later.</string>
+    <string name="update_open_release_page">Open release page</string>
     <string name="update_error_not_found">No releases published yet.</string>
     <string name="update_error_server">Couldn\'t reach GitHub. Try again later.</string>
     <string name="update_error_invalid_release">The latest release has no APK this app can install.</string>

@@ -3,8 +3,8 @@ package com.zobaer53.zedmovies.data.repository
 import com.zobaer53.zedmovies.BuildConfig
 import com.zobaer53.zedmovies.data.common.dispatcher.Dispatcher
 import com.zobaer53.zedmovies.data.common.dispatcher.zedMoviesDispatchers.IO
-import com.zobaer53.zedmovies.data.mapper.asAppRelease
 import com.zobaer53.zedmovies.data.network.api.GitHubApi
+import com.zobaer53.zedmovies.data.network.api.GitHubStatusException
 import com.zobaer53.zedmovies.data.update.UpdateCache
 import com.zobaer53.zedmovies.data.update.updateStateFor
 import com.zobaer53.zedmovies.domain.model.update.AppRelease
@@ -32,10 +32,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerializationException
 import okhttp3.Call
 import okhttp3.Request
-import retrofit2.HttpException
 
 /**
  * The update checker behind Settings' "App updates": it compares the installed version with
@@ -101,6 +99,8 @@ class AppUpdateRepositoryImpl @Inject constructor(
         startDownload(release)
     }
 
+    override fun downloadRelease(release: AppRelease) = startDownload(release)
+
     /**
      * Starts downloading [release]: [downloadUpdate] hands it the release the check found, and a
      * JVM test hands it one served from a local HTTP server.
@@ -151,7 +151,7 @@ class AppUpdateRepositoryImpl @Inject constructor(
         val previous = _state.value
         _state.value = AppUpdateState.Checking
         val release = try {
-            gitHubApi.releaseService.getLatestRelease().asAppRelease()
+            gitHubApi.latestRelease()
         } catch (cancellation: CancellationException) {
             _state.value = previous
             throw cancellation
@@ -292,12 +292,11 @@ private fun Throwable.asCheckState(quiet: Boolean): AppUpdateState {
     if (quiet) return AppUpdateState.Idle
     return AppUpdateState.Error(
         when (this) {
-            is HttpException -> when (code()) {
+            is GitHubStatusException -> when (code) {
                 HttpNotFound -> AppUpdateError.NOT_FOUND
                 HttpForbidden, HttpTooManyRequests -> AppUpdateError.RATE_LIMITED
                 else -> AppUpdateError.SERVER
             }
-            is SerializationException -> AppUpdateError.INVALID_RELEASE
             is IOException -> AppUpdateError.OFFLINE
             else -> AppUpdateError.SERVER
         }

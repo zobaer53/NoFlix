@@ -239,6 +239,7 @@
     <string name="update_install">Installer</string>
     <string name="update_error_offline">Pas de connexion internet. Vérifiez votre connexion et réessayez.</string>
     <string name="update_error_rate_limited">GitHub limite les recherches de mises à jour pour le moment. Réessayez plus tard.</string>
+    <string name="update_open_release_page">Ouvrir la page des versions</string>
     <string name="update_error_not_found">Aucune version publiée pour l\'instant.</string>
     <string name="update_error_server">Impossible de joindre GitHub. Réessayez plus tard.</string>
     <string name="update_error_invalid_release">La dernière version ne contient pas d\'APK que cette app peut installer.</string>

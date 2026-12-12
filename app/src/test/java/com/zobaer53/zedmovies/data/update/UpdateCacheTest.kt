@@ -152,9 +152,6 @@ class UpdateCacheTest {
     private fun release(version: String, assetSize: Long) = AppRelease(
         version = AppVersion.parse(version)!!,
         tagName = version,
-        name = "NoFlix $version",
-        body = "",
-        htmlUrl = "",
         assetUrl = "https://example.com/NoFlix.apk",
         assetSize = assetSize
     )
