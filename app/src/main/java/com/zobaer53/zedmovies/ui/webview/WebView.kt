@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.webkit.ValueCallback
@@ -67,6 +68,12 @@ fun VideoWebView(
     // Bumped to replace a WebView whose renderer died; see onRendererGone below.
     var webViewGeneration by remember { mutableIntStateOf(0) }
     var rendererCrashes by remember { mutableIntStateOf(0) }
+    // The site's own id for this title when it is an anime (see streamAnimeId), and when the
+    // title's show page last opened, to tell the site's redirect from a later tap on a link.
+    var animeId by remember { mutableStateOf<Int?>(null) }
+    var showPageOpenedAt by remember { mutableStateOf(0L) }
+    // When pages were last blocked, to stop a site redirect that comes back on every reload.
+    val recentBlocks = remember { ArrayDeque<Long>() }
 
     // The player's "Upload .srt / .vtt" button is an <input type="file">, which a WebView only
     // opens through onShowFileChooser. Any file type is offered: Android has no MIME type for
@@ -117,9 +124,22 @@ fun VideoWebView(
     // yet, the site sent the start page somewhere else, so there's nothing to play.
     fun leaveBlockedPage(view: WebView, blockedUrl: String) {
         if (BuildConfig.DEBUG) Log.d("NoFlixAdBlock", "blocked page $blockedUrl")
+        val now = SystemClock.elapsedRealtime()
+        while (recentBlocks.isNotEmpty() && now - recentBlocks.first() > BLOCK_LOOP_WINDOW_MS) {
+            recentBlocks.removeFirst()
+        }
+        recentBlocks.addLast(now)
+        // The site sends the page back to the blocked route every time: going back or reloading
+        // would only repeat it, so close the player instead of reloading forever.
+        val isLooping = recentBlocks.size > MAX_BLOCKS_IN_WINDOW
         view.post {
             if (webView !== view) return@post
             when {
+                isLooping -> activity?.let {
+                    Log.w("NoFlixWebView", "player page keeps leaving for a blocked page")
+                    Toast.makeText(it, R.string.player_page_unavailable, Toast.LENGTH_LONG).show()
+                    it.finish()
+                }
                 view.canGoBack() -> view.goBack()
                 pageShown -> view.loadUrl(pageUrl)
                 else -> activity?.let {
@@ -139,6 +159,20 @@ fun VideoWebView(
             view?.canGoBack() == true -> view.goBack()
             else -> activity?.finish()
         }
+    }
+
+    // An anime's show page is moved by the site itself to its anime route, under an id of its
+    // own. Only that first move, made right after the title's show page opened, is accepted.
+    fun adoptAnimeRoute(url: String) {
+        if (animeId != null || !isStreamShowUrl(pageUrl, tmdbId)) return
+        val id = streamAnimeId(url) ?: return
+        if (SystemClock.elapsedRealtime() - showPageOpenedAt > ANIME_REDIRECT_WINDOW_MS) return
+        animeId = id
+    }
+
+    fun pageAccess(url: String): StreamPageAccess {
+        adoptAnimeRoute(url)
+        return streamPageAccess(url, tmdbId, animeId)
     }
 
     // A dead renderer leaves its WebView unusable: drop it and build a new one on the page
@@ -261,9 +295,9 @@ fun VideoWebView(
                     }
 
                     webViewClient = MyWebClient(
-                        pageAccess = { streamPageAccess(it, tmdbId) },
+                        pageAccess = { pageAccess(it) },
                         onUrlChange = onUrlChange@{ view, newUrl ->
-                            when (val access = streamPageAccess(newUrl, tmdbId)) {
+                            when (val access = pageAccess(newUrl)) {
                                 StreamPageAccess.Allowed -> Unit
                                 // The document-start script turns the site's links to its watch
                                 // page into the bare player before they open; this catches any
@@ -278,6 +312,9 @@ fun VideoWebView(
                                     leaveBlockedPage(view, newUrl)
                                     return@onUrlChange
                                 }
+                            }
+                            if (isStreamShowUrl(newUrl, tmdbId) && (!pageShown || !isStreamShowUrl(pageUrl, tmdbId))) {
+                                showPageOpenedAt = SystemClock.elapsedRealtime()
                             }
                             pageUrl = newUrl
                             pageShown = true
@@ -308,3 +345,6 @@ fun VideoWebView(
 }
 
 private const val MAX_RENDERER_RECOVERIES = 3
+private const val MAX_BLOCKS_IN_WINDOW = 3
+private const val BLOCK_LOOP_WINDOW_MS = 15_000L
+private const val ANIME_REDIRECT_WINDOW_MS = 10_000L
