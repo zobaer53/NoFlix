@@ -126,6 +126,24 @@ class StreamRoutesTest {
     }
 
     @Test
+    fun `an anime's own route is allowed only once it is the title's`() {
+        val anime = listOf(
+            "$STREAM_BASE_URL/anime/21",
+            "$STREAM_BASE_URL/embed/anime/21/1100",
+            "$STREAM_BASE_URL/watch/anime/21/1100"
+        )
+        for (url in anime) {
+            assertEquals(url, 21, streamAnimeId(url))
+            assertEquals(url, StreamPageAccess.Blocked, streamPageAccess(url, 37854))
+            assertEquals(url, StreamPageAccess.Allowed, streamPageAccess(url, 37854, animeId = 21))
+            assertEquals(url, StreamPageAccess.Blocked, streamPageAccess(url, 37854, animeId = 22))
+        }
+        assertNull(streamAnimeId("$STREAM_BASE_URL/anime"))
+        assertNull(streamAnimeId("$STREAM_BASE_URL/tv/37854"))
+        assertNull(streamAnimeId("https://example.com/anime/21"))
+    }
+
+    @Test
     fun `the site's watch page opens in the bare player`() {
         assertEquals(
             StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/1396/2/3"),

@@ -77,8 +77,10 @@ sealed interface StreamPageAccess {
  * animations are off). So it is swapped for the bare player. Everything else on the site stays
  * out of reach.
  */
-fun streamPageAccess(url: String?, tmdbId: Int): StreamPageAccess {
+fun streamPageAccess(url: String?, tmdbId: Int, animeId: Int? = null): StreamPageAccess {
     val path = streamSitePath(url)?.trimEnd('/') ?: return StreamPageAccess.Blocked
+    // The site keeps anime under its own id; see streamAnimeId.
+    if (animeId != null && streamAnimeId(url) == animeId) return StreamPageAccess.Allowed
     EmbedPath.matchEntire(path)?.let { match ->
         val id = match.groupValues[1].toIntOrNull()
         return if (id == tmdbId) StreamPageAccess.Allowed else StreamPageAccess.Blocked
@@ -91,6 +93,17 @@ fun streamPageAccess(url: String?, tmdbId: Int): StreamPageAccess {
         return StreamPageAccess.Redirect(if (query.isEmpty()) embed else "$embed?$query")
     }
     return if (path == "/tv/$tmdbId") StreamPageAccess.Allowed else StreamPageAccess.Blocked
+}
+
+/**
+ * The site's own anime id in one of its anime routes (`/anime/<id>`, `/embed/anime/<id>/…`,
+ * `/watch/anime/<id>/…`), or null for any other URL. The site moves anime show pages
+ * (One Piece, …) from `/tv/<tmdbId>` to these routes, keyed by an id of its own, so the player
+ * only accepts the one the title's show page was sent to (see VideoWebView).
+ */
+fun streamAnimeId(url: String?): Int? {
+    val path = streamSitePath(url)?.trimEnd('/') ?: return null
+    return AnimePath.matchEntire(path)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
 }
 
 /** Whether [url] is the show page of [tvShowId]. */
@@ -123,4 +136,5 @@ private val UrlParts = Regex("""https?://([^/?#:]+)(?::\d+)?([^?#]*)(?:[?#].*)?"
 // The bare player's routes: /embed/<id>, /embed/<id>/<s>/<e>, /embed/{movie,tv,series}/<id>[/<s>/<e>].
 private val EmbedPath = Regex("""/embed/(?:(?:movie|tv|series)/)?(\d+)(?:/\d+/\d+)?""")
 private val WatchPath = Regex("""/watch/(\d+)(/\d+/\d+)?""")
+private val AnimePath = Regex("""/(?:anime|embed/anime|watch/anime)/(\d+)(?:/\d+){0,2}""")
 private val EpisodePath =Regex("""/(?:watch|embed(?:/tv)?)/(\d+)/(\d+)/(\d+)/?""")
