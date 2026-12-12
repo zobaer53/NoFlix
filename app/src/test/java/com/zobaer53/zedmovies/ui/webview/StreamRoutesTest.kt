@@ -135,12 +135,36 @@ class StreamRoutesTest {
         for (url in anime) {
             assertEquals(url, 21, streamAnimeId(url))
             assertEquals(url, StreamPageAccess.Blocked, streamPageAccess(url, 37854))
-            assertEquals(url, StreamPageAccess.Allowed, streamPageAccess(url, 37854, animeId = 21))
             assertEquals(url, StreamPageAccess.Blocked, streamPageAccess(url, 37854, animeId = 22))
         }
+        assertEquals(StreamPageAccess.Allowed, streamPageAccess("$STREAM_BASE_URL/anime/21", 37854, animeId = 21))
+        assertEquals(
+            StreamPageAccess.Allowed,
+            streamPageAccess("$STREAM_BASE_URL/embed/anime/21/1100", 37854, animeId = 21)
+        )
         assertNull(streamAnimeId("$STREAM_BASE_URL/anime"))
         assertNull(streamAnimeId("$STREAM_BASE_URL/tv/37854"))
         assertNull(streamAnimeId("https://example.com/anime/21"))
+    }
+
+    @Test
+    fun `an anime's watch page opens in the bare anime player`() {
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/anime/21"),
+            streamPageAccess("$STREAM_BASE_URL/watch/anime/21", 37854, animeId = 21)
+        )
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/anime/21?episode=3"),
+            streamPageAccess("$STREAM_BASE_URL/watch/anime/21?episode=3", 37854, animeId = 21)
+        )
+        assertEquals(
+            StreamPageAccess.Redirect("$STREAM_BASE_URL/embed/anime/21/1100"),
+            streamPageAccess("$STREAM_BASE_URL/watch/anime/21/1100", 37854, animeId = 21)
+        )
+        assertEquals(
+            StreamPageAccess.Blocked,
+            streamPageAccess("$STREAM_BASE_URL/watch/anime/22?episode=3", 37854, animeId = 21)
+        )
     }
 
     @Test

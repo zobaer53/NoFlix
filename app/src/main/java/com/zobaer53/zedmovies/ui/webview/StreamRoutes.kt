@@ -80,7 +80,18 @@ sealed interface StreamPageAccess {
 fun streamPageAccess(url: String?, tmdbId: Int, animeId: Int? = null): StreamPageAccess {
     val path = streamSitePath(url)?.trimEnd('/') ?: return StreamPageAccess.Blocked
     // The site keeps anime under its own id; see streamAnimeId.
-    if (animeId != null && streamAnimeId(url) == animeId) return StreamPageAccess.Allowed
+    if (animeId != null && streamAnimeId(url) == animeId) {
+        // Its watch page (/watch/anime/<id>[?episode=N]) has the same layout problem as the other
+        // watch pages and collapses the player to no height in landscape, so it is swapped for the
+        // bare anime player with the same episode.
+        val watchPrefix = "/watch/anime/$animeId"
+        if (path.startsWith(watchPrefix)) {
+            val query = url.orEmpty().substringAfter('?', "").substringBefore('#')
+            val embed = "$STREAM_BASE_URL/embed/anime/$animeId${path.removePrefix(watchPrefix)}"
+            return StreamPageAccess.Redirect(if (query.isEmpty()) embed else "$embed?$query")
+        }
+        return StreamPageAccess.Allowed
+    }
     EmbedPath.matchEntire(path)?.let { match ->
         val id = match.groupValues[1].toIntOrNull()
         return if (id == tmdbId) StreamPageAccess.Allowed else StreamPageAccess.Blocked
