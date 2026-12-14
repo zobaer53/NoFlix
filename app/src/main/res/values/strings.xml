@@ -153,6 +153,13 @@
     </plurals>
     <string name="player_renderer_crashed">The player stopped working. Try again.</string>
     <string name="player_page_unavailable">This title can\'t be played right now.</string>
+    <string name="player_brightness_up">Increase brightness</string>
+    <string name="player_brightness_down">Decrease brightness</string>
+    <string name="player_volume_up">Increase volume</string>
+    <string name="player_volume_down">Decrease volume</string>
+    <string name="player_brightness_level">Brightness %1$d%%</string>
+    <string name="player_volume_level">Volume %1$d%%</string>
+    <string name="player_level_percent">%1$d%%</string>
     <!-- Settings -->
     <string name="settings">Settings</string>
     <string name="settings_title">Settings</string>

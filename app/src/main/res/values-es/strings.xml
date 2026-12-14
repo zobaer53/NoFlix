@@ -163,6 +163,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">El reproductor dejó de funcionar. Inténtalo de nuevo.</string>
     <string name="player_page_unavailable">Este título no se puede reproducir ahora mismo.</string>
+    <string name="player_brightness_up">Subir el brillo</string>
+    <string name="player_brightness_down">Bajar el brillo</string>
+    <string name="player_volume_up">Subir el volumen</string>
+    <string name="player_volume_down">Bajar el volumen</string>
+    <string name="player_brightness_level">Brillo %1$d&#160;%%</string>
+    <string name="player_volume_level">Volumen %1$d&#160;%%</string>
+    <string name="player_level_percent">%1$d&#160;%%</string>
     <string name="settings">Ajustes</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_appearance">Apariencia</string>

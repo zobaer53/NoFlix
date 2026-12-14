@@ -163,6 +163,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">Le lecteur a cessé de fonctionner. Réessayez.</string>
     <string name="player_page_unavailable">Ce titre ne peut pas être lu pour le moment.</string>
+    <string name="player_brightness_up">Augmenter la luminosité</string>
+    <string name="player_brightness_down">Diminuer la luminosité</string>
+    <string name="player_volume_up">Augmenter le volume</string>
+    <string name="player_volume_down">Diminuer le volume</string>
+    <string name="player_brightness_level">Luminosité %1$d&#160;%%</string>
+    <string name="player_volume_level">Volume %1$d&#160;%%</string>
+    <string name="player_level_percent">%1$d&#160;%%</string>
     <string name="settings">Paramètres</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_section_appearance">Apparence</string>

@@ -159,6 +159,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">播放器已停止工作，请重试。</string>
     <string name="player_page_unavailable">暂时无法播放此内容。</string>
+    <string name="player_brightness_up">调高亮度</string>
+    <string name="player_brightness_down">调低亮度</string>
+    <string name="player_volume_up">调高音量</string>
+    <string name="player_volume_down">调低音量</string>
+    <string name="player_brightness_level">亮度 %1$d%%</string>
+    <string name="player_volume_level">音量 %1$d%%</string>
+    <string name="player_level_percent">%1$d%%</string>
     <string name="settings">设置</string>
     <string name="settings_title">设置</string>
     <string name="settings_section_appearance">外观</string>
