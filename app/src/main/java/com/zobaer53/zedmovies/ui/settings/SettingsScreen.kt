@@ -1,5 +1,6 @@
 package com.zobaer53.zedmovies.ui.settings
 
+import android.content.Intent
 import android.content.res.Resources
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -56,6 +57,7 @@ import com.zobaer53.zedmovies.ui.settings.component.SettingsSection
 import com.zobaer53.zedmovies.ui.settings.component.SettingsSegmentedControl
 import com.zobaer53.zedmovies.ui.settings.component.SettingsSwitch
 import com.zobaer53.zedmovies.ui.settings.component.SettingsTexts
+import com.zobaer53.zedmovies.ui.update.ReleasePageActivity
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -92,6 +94,15 @@ private fun SettingsScreen(
         LaunchedEffect(message) {
             onShowMessage(text)
             onEvent(SettingsEvent.ClearMessage)
+        }
+    }
+
+    val context = LocalContext.current
+    val openReleasePage = { context.startActivity(Intent(context, ReleasePageActivity::class.java)) }
+    if (uiState.openReleasePage) {
+        LaunchedEffect(Unit) {
+            openReleasePage()
+            onEvent(SettingsEvent.ReleasePageOpened)
         }
     }
 
@@ -155,6 +166,7 @@ private fun SettingsScreen(
                 onDownload = { onEvent(SettingsEvent.DownloadUpdate) },
                 onCancelDownload = { onEvent(SettingsEvent.CancelDownload) },
                 onRevalidate = { onEvent(SettingsEvent.RevalidateUpdate) },
+                onOpenReleasePage = openReleasePage,
                 onShowMessage = onShowMessage
             )
         }
@@ -365,6 +377,7 @@ private fun AboutSection(
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
     onRevalidate: () -> Unit,
+    onOpenReleasePage: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     SettingsSection(title = stringResource(id = R.string.settings_section_about)) {
@@ -395,6 +408,7 @@ private fun AboutSection(
             onDownload = onDownload,
             onCancelDownload = onCancelDownload,
             onRevalidate = onRevalidate,
+            onOpenReleasePage = onOpenReleasePage,
             onShowMessage = onShowMessage
         )
     }

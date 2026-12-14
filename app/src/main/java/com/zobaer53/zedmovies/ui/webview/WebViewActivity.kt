@@ -1,5 +1,6 @@
 package com.zobaer53.zedmovies.ui.webview
 
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -30,6 +31,10 @@ class WebViewActivity : ComponentActivity()  {
             finish()
             return
         }
+
+        // The player's volume buttons and the hardware keys change media volume, even while
+        // nothing is playing yet.
+        volumeControlStream = AudioManager.STREAM_MUSIC
 
         // Draw edge to edge (including the camera cutout) with system bars hidden.
         WindowCompat.setDecorFitsSystemWindows(window, false)

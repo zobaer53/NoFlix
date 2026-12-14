@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zobaer53.zedmovies.domain.model.settings.BackupResult
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
+import com.zobaer53.zedmovies.domain.model.update.AppUpdateError
+import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import com.zobaer53.zedmovies.domain.repository.AppUpdateRepository
 import com.zobaer53.zedmovies.domain.repository.AppearanceRepository
 import com.zobaer53.zedmovies.domain.repository.BackupRepository
@@ -63,6 +65,7 @@ class SettingsViewModel @Inject constructor(
         SettingsEvent.CancelDownload -> appUpdateRepository.cancelDownload()
         SettingsEvent.RevalidateUpdate -> appUpdateRepository.revalidate()
         SettingsEvent.ClearMessage -> _uiState.update { it.copy(message = null) }
+        SettingsEvent.ReleasePageOpened -> _uiState.update { it.copy(openReleasePage = false) }
     }
 
     private fun onSelectThemeMode(mode: ThemeMode) {
@@ -91,7 +94,14 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun onCheckForUpdate() {
-        viewModelScope.launch { appUpdateRepository.checkForUpdate() }
+        viewModelScope.launch {
+            appUpdateRepository.checkForUpdate()
+            // Only after a check the user asked for: the page must not open by itself later.
+            val error = appUpdateRepository.state.value as? AppUpdateState.Error
+            if (error?.errorType == AppUpdateError.RATE_LIMITED) {
+                _uiState.update { it.copy(openReleasePage = true) }
+            }
+        }
     }
 
     private fun onSetExportFolder(treeUri: String) {

@@ -161,6 +161,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">प्लेयर काम करना बंद कर चुका है। फिर कोशिश करें।</string>
     <string name="player_page_unavailable">यह टाइटल अभी चलाया नहीं जा सकता।</string>
+    <string name="player_brightness_up">चमक बढ़ाएँ</string>
+    <string name="player_brightness_down">चमक घटाएँ</string>
+    <string name="player_volume_up">आवाज़ बढ़ाएँ</string>
+    <string name="player_volume_down">आवाज़ घटाएँ</string>
+    <string name="player_brightness_level">चमक %1$d%%</string>
+    <string name="player_volume_level">आवाज़ %1$d%%</string>
+    <string name="player_level_percent">%1$d%%</string>
     <string name="settings">सेटिंग्स</string>
     <string name="settings_title">सेटिंग्स</string>
     <string name="settings_section_appearance">दिखावट</string>
@@ -228,6 +235,7 @@
     <string name="update_install">इंस्टॉल करें</string>
     <string name="update_error_offline">इंटरनेट कनेक्शन नहीं है। कनेक्शन जाँचें और फिर कोशिश करें।</string>
     <string name="update_error_rate_limited">GitHub अभी अपडेट जाँचने की संख्या सीमित कर रहा है। थोड़ी देर बाद कोशिश करें।</string>
+    <string name="update_open_release_page">रिलीज़ पेज खोलें</string>
     <string name="update_error_not_found">अभी तक कोई रिलीज़ पब्लिश नहीं हुई है।</string>
     <string name="update_error_server">GitHub से संपर्क नहीं हो सका। बाद में कोशिश करें।</string>
     <string name="update_error_invalid_release">नवीनतम रिलीज़ में ऐसा APK नहीं है जिसे यह ऐप इंस्टॉल कर सके।</string>

@@ -163,6 +163,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">Le lecteur a cessé de fonctionner. Réessayez.</string>
     <string name="player_page_unavailable">Ce titre ne peut pas être lu pour le moment.</string>
+    <string name="player_brightness_up">Augmenter la luminosité</string>
+    <string name="player_brightness_down">Diminuer la luminosité</string>
+    <string name="player_volume_up">Augmenter le volume</string>
+    <string name="player_volume_down">Diminuer le volume</string>
+    <string name="player_brightness_level">Luminosité %1$d&#160;%%</string>
+    <string name="player_volume_level">Volume %1$d&#160;%%</string>
+    <string name="player_level_percent">%1$d&#160;%%</string>
     <string name="settings">Paramètres</string>
     <string name="settings_title">Paramètres</string>
     <string name="settings_section_appearance">Apparence</string>
@@ -232,6 +239,7 @@
     <string name="update_install">Installer</string>
     <string name="update_error_offline">Pas de connexion internet. Vérifiez votre connexion et réessayez.</string>
     <string name="update_error_rate_limited">GitHub limite les recherches de mises à jour pour le moment. Réessayez plus tard.</string>
+    <string name="update_open_release_page">Ouvrir la page des versions</string>
     <string name="update_error_not_found">Aucune version publiée pour l\'instant.</string>
     <string name="update_error_server">Impossible de joindre GitHub. Réessayez plus tard.</string>
     <string name="update_error_invalid_release">La dernière version ne contient pas d\'APK que cette app peut installer.</string>

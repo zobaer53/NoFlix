@@ -12,7 +12,9 @@ data class SettingsUiState(
     val isExporting: Boolean = false,
     val isImporting: Boolean = false,
     val update: AppUpdateState = AppUpdateState.Idle,
-    val message: SettingsMessage? = null
+    val message: SettingsMessage? = null,
+    /** A check the user asked for was rate limited: show the release page once. */
+    val openReleasePage: Boolean = false
 )
 
 /** One-off snackbar messages; resolved to text by the screen. */

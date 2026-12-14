@@ -101,7 +101,10 @@ filters=$(adb shell run-as $PKG ls files/filter_data 2>/dev/null | wc -l | tr -d
 blocked=$(grep -c "NoFlixAdBlock: blocked" "$OUT/logcat.txt" || true)
 # Debug builds print the injected scripts' console logs (the {{DEBUG}} flag in ad-filter's JS).
 scripts=$(grep -c "element hiding finished" "$OUT/logcat.txt" || true)
-echo "filter lists installed: $filters, requests blocked: $blocked, element-hiding script runs: $scripts"
+# The rule that keeps ad scripts out of the player's pages (STREAM_SCRIPT_POLICY).
+policies=$(grep -c "NoFlix script policy applied" "$OUT/logcat.txt" || true)
+echo "filter lists installed: $filters, requests blocked: $blocked, element-hiding script runs: $scripts, script policy runs: $policies"
+if [ "$policies" -lt 1 ]; then echo "the ad-script policy was never applied to a player page"; status=1; fi
 if [ "$scripts" -lt 1 ]; then echo "injected element-hiding script never finished"; status=1; fi
 if [ "$filters" -lt 6 ]; then echo "expected 6 installed filter lists"; status=1; fi
 fi

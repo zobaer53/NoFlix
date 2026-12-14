@@ -1,0 +1,87 @@
+# Brightness and volume sliders on the video player: they show on a tap in the middle of the
+# screen, hide by themselves and show again. The flow doesn't press their buttons: Maestro can take more
+# than their 3 s between finding a button and tapping it, and it can't read the levels anyway.
+appId: com.zobaer53.zedmovies
+name: 10_player_levels
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Top Rated"
+    timeout: 30000
+- tapOn:
+    text: "Rating"
+    below: "Movies"
+    index: 0
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 20000
+# Only the play icon is clickable (its content description is "Rating").
+- assertVisible: "Play"
+- tapOn:
+    text: "Rating"
+    above: "Overview"
+- extendedWaitUntil:
+    notVisible: "Overview"
+    timeout: 15000
+# Give the page time to load, the ad filter to install and the page script to run.
+- waitForAnimationToEnd:
+    timeout: 5000
+# A fresh device shows Android's one-time "Viewing full screen" hint for hidden system bars.
+- tapOn:
+    text: "Got it"
+    optional: true
+- extendedWaitUntil:
+    notVisible: "Increase volume"
+    timeout: 8000
+# A tap toggles the buttons, so a check that was too slow leaves them hidden for the next try.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible: "Increase brightness"
+          timeout: 1000
+- extendedWaitUntil:
+    notVisible: "Increase volume"
+    timeout: 8000
+# A tap toggles the buttons, so a check that was too slow leaves them hidden for the next try.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible: "Decrease brightness"
+          timeout: 1000
+- extendedWaitUntil:
+    notVisible: "Increase volume"
+    timeout: 8000
+# A tap toggles the buttons, so a check that was too slow leaves them hidden for the next try.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible: "Increase volume"
+          timeout: 1000
+- extendedWaitUntil:
+    notVisible: "Increase volume"
+    timeout: 8000
+# A tap toggles the buttons, so a check that was too slow leaves them hidden for the next try.
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          point: "50%,50%"
+      - extendedWaitUntil:
+          visible: "Decrease volume"
+          timeout: 1000
+- extendedWaitUntil:
+    notVisible: "Increase volume"
+    timeout: 8000
+- back
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 15000

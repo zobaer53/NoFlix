@@ -63,6 +63,8 @@ fun VideoWebView(
     var pageShown by remember { mutableStateOf(false) }
     var clearHistoryOnShowPage by remember { mutableStateOf<Int?>(null) }
     var fileChooserCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+    // The brightness and volume buttons over the player, added to the window by an effect below.
+    var levelOverlay by remember { mutableStateOf<PlayerLevelOverlay?>(null) }
     val currentOnEpisodeOpened by rememberUpdatedState(onEpisodeOpened)
     val currentOnWatchProgress by rememberUpdatedState(onWatchProgress)
     // Bumped to replace a WebView whose renderer died; see onRendererGone below.
@@ -84,14 +86,47 @@ fun VideoWebView(
         fileChooserCallback = null
     }
 
+    // Whether a player page or full-screen video is shown (not the TV show page).
+    fun playerShown() = customView != null || isStreamWatchUrl(pageUrl)
+
     // Videos (watch pages and full-screen players) play in landscape; every other page is
     // a phone layout, so it's locked to portrait. Unlocking instead would leave the app
     // sideways after Back while the phone is still held that way from watching.
-    fun updateOrientation() {
-        activity?.requestedOrientation = if (customView != null || isStreamWatchUrl(pageUrl)) {
+    // The brightness and volume buttons follow the same condition. The overlay is only told
+    // about a change: assigning the same value again would show the buttons again, and the
+    // site's in-page routes call this on every URL change.
+    fun updatePlayerChrome() {
+        val playerShown = playerShown()
+        activity?.requestedOrientation = if (playerShown) {
             ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        levelOverlay?.let { if (it.playerPage != playerShown) it.playerPage = playerShown }
+    }
+
+    // The brightness and volume buttons live in the window's decorView, above the Compose
+    // content and above a full-screen custom view (see onShowCustomView). They sit outside
+    // key(webViewGeneration), so a WebView replaced after a renderer crash keeps them. This
+    // effect runs after the first composition, so a page callback can have called
+    // updatePlayerChrome() while there was no overlay yet: the initial value is read here.
+    DisposableEffect(activity) {
+        val decor = activity?.window?.decorView as? FrameLayout
+        if (activity == null || decor == null) return@DisposableEffect onDispose { }
+        val overlay = PlayerLevelOverlay(activity, PlayerLevelController(activity))
+        decor.addView(
+            overlay,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        overlay.playerPage = playerShown()
+        levelOverlay = overlay
+        onDispose {
+            if (levelOverlay === overlay) levelOverlay = null
+            overlay.release()
+            decor.removeView(overlay)
         }
     }
 
@@ -101,7 +136,7 @@ fun VideoWebView(
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
         isFullScreen = false
-        updateOrientation()
+        updatePlayerChrome()
     }
 
     // Back from an episode goes to its show page. Playback can start straight on an episode,
@@ -241,6 +276,10 @@ fun VideoWebView(
                         WebViewCompat.addDocumentStartJavaScript(
                             this, STREAM_DOCUMENT_START_SCRIPT, STREAM_ALLOWED_ORIGIN_RULES
                         )
+                        // Keeps ad scripts out of the other players the site embeds.
+                        WebViewCompat.addDocumentStartJavaScript(
+                            this, PLAYER_FRAME_DOCUMENT_START_SCRIPT, setOf("*")
+                        )
                     }
                     // Only the stream site's own origin gets the bridge object.
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -257,9 +296,12 @@ fun VideoWebView(
                                 callback?.onCustomViewHidden()
                                 return
                             }
-                            // Enter fullscreen mode here
+                            // Enter fullscreen mode here. The video goes just below the
+                            // brightness and volume buttons, which stay on top of it.
+                            val overlayIndex = levelOverlay?.let { decor.indexOfChild(it) } ?: -1
                             decor.addView(
                                 view,
+                                overlayIndex,
                                 FrameLayout.LayoutParams(
                                     FrameLayout.LayoutParams.MATCH_PARENT,
                                     FrameLayout.LayoutParams.MATCH_PARENT
@@ -268,7 +310,7 @@ fun VideoWebView(
                             customView = view
                             customViewCallback = callback
                             isFullScreen = true
-                            updateOrientation()
+                            updatePlayerChrome()
                         }
 
                         override fun onHideCustomView() {
@@ -318,7 +360,7 @@ fun VideoWebView(
                             }
                             pageUrl = newUrl
                             pageShown = true
-                            updateOrientation()
+                            updatePlayerChrome()
                             parseStreamEpisode(newUrl)?.let { currentOnEpisodeOpened(it) }
                         },
                         onPageLoaded = { view, loadedUrl ->

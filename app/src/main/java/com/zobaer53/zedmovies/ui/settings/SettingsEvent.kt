@@ -32,4 +32,6 @@ sealed interface SettingsEvent {
     data object RevalidateUpdate : SettingsEvent
 
     data object ClearMessage : SettingsEvent
+
+    data object ReleasePageOpened : SettingsEvent
 }

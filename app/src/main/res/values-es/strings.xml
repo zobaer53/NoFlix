@@ -163,6 +163,13 @@
     <!-- Settings and playback messages -->
     <string name="player_renderer_crashed">El reproductor dejó de funcionar. Inténtalo de nuevo.</string>
     <string name="player_page_unavailable">Este título no se puede reproducir ahora mismo.</string>
+    <string name="player_brightness_up">Subir el brillo</string>
+    <string name="player_brightness_down">Bajar el brillo</string>
+    <string name="player_volume_up">Subir el volumen</string>
+    <string name="player_volume_down">Bajar el volumen</string>
+    <string name="player_brightness_level">Brillo %1$d&#160;%%</string>
+    <string name="player_volume_level">Volumen %1$d&#160;%%</string>
+    <string name="player_level_percent">%1$d&#160;%%</string>
     <string name="settings">Ajustes</string>
     <string name="settings_title">Ajustes</string>
     <string name="settings_section_appearance">Apariencia</string>
@@ -232,6 +239,7 @@
     <string name="update_install">Instalar</string>
     <string name="update_error_offline">Sin conexión a internet. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="update_error_rate_limited">GitHub está limitando las comprobaciones de actualizaciones ahora mismo. Inténtalo más tarde.</string>
+    <string name="update_open_release_page">Abrir la página de versiones</string>
     <string name="update_error_not_found">Todavía no hay versiones publicadas.</string>
     <string name="update_error_server">No se pudo conectar con GitHub. Inténtalo más tarde.</string>
     <string name="update_error_invalid_release">La última versión no tiene un APK que esta app pueda instalar.</string>
