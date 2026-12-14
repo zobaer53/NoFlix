@@ -15,7 +15,74 @@ private val STREAM_WELCOME_SEEN_KEY = "${STREAM_SITE_NAME}_welcome_seen"
 /** The JS object the stream site's pages post its resume data to (see [STREAM_DOCUMENT_START_SCRIPT]). */
 const val STREAM_BRIDGE_NAME = "NoFlixBridge"
 
+// Services a player page may load scripts from besides its own site: Cloudflare's check and
+// Google's Cast SDK (the player's Cast button).
+private val SCRIPT_SERVICES = listOf("https://challenges.cloudflare.com", "https://www.gstatic.com")
+
+private fun scriptPolicy(sources: Collection<String>): String =
+    (listOf("script-src", "'self'", "'unsafe-inline'", "'unsafe-eval'", "blob:") + sources + SCRIPT_SERVICES)
+        .joinToString(" ") + "; worker-src 'self' blob:"
+
+/**
+ * The only places a stream-site page may load scripts from. The site's own code injects
+ * ad-network loaders from CDN and throwaway domains (pop-up "win" banners, floating ads), and
+ * filter lists can't keep up with names that change, so every other script is refused. Only
+ * scripts are limited: the video, its data and the player frames are not.
+ */
+internal val STREAM_SCRIPT_POLICY: String = scriptPolicy(STREAM_ALLOWED_ORIGIN_RULES)
+
+/**
+ * The same for the other companies' players the site embeds in a frame (its backup server),
+ * which load their own ad scripts: their own domain's scripts only.
+ */
+internal val PLAYER_FRAME_SCRIPT_POLICY: String = scriptPolicy(emptyList())
+
+// Declares nfxScriptPolicy(), which adds [policy] to the page as a <meta> tag, which the browser
+// enforces for every script loaded from then on. It returns false while the page has no <head>.
+private fun scriptPolicyFunction(policy: String) = """
+function nfxScriptPolicy() {
+  if (!document.head) return false;
+  if (!document.getElementById('nfx-csp')) {
+    var meta = document.createElement('meta');
+    meta.id = 'nfx-csp';
+    meta.httpEquiv = 'Content-Security-Policy';
+    meta.content = ${Json.encodeToString(policy)};
+    document.head.insertBefore(meta, document.head.firstChild);
+    // .maestro/run.sh looks for this line in logcat.
+    console.log('NoFlix script policy applied');
+  }
+  return true;
+}
+"""
+
+// Adds the policy as soon as the document has a <head>, before any of its scripts can add more.
+private fun lockScriptsAtStart(policy: String) = scriptPolicyFunction(policy) + """
+if (!nfxScriptPolicy()) {
+  new MutationObserver(function (changes, observer) {
+    if (nfxScriptPolicy()) observer.disconnect();
+  }).observe(document, { childList: true, subtree: true });
+}
+"""
+
+/**
+ * Runs at the start of every frame of every origin and locks down the ones that aren't the
+ * stream site's (those are handled by [STREAM_DOCUMENT_START_SCRIPT]).
+ */
+val PLAYER_FRAME_DOCUMENT_START_SCRIPT = """
+(function () {
+  if (window.top === window || !/^https?:$/.test(location.protocol)) return;
+  var site = ${Json.encodeToString(STREAM_ALLOWED_ORIGIN_RULES.toList())}.some(function (rule) {
+    var i = rule.indexOf('://*.');
+    return i < 0 ? location.origin === rule
+      : location.protocol === rule.slice(0, i + 1) && location.hostname.endsWith(rule.slice(i + 4));
+  });
+  if (site) return;
+  ${lockScriptsAtStart(PLAYER_FRAME_SCRIPT_POLICY)}
+})();
+"""
+
 // Runs in every stream-site frame before the site's own scripts.
+// - Ad scripts are locked out (see STREAM_SCRIPT_POLICY) as soon as the page has a <head>.
 // - The site's welcome popup reads its flag once, when its scripts start, so it has to be set
 //   before they run (STREAM_PAGE_SCRIPT also sets it, but only after the page loads). The site
 //   now reads it from sessionStorage; localStorage is kept for older builds of the site.
@@ -72,6 +139,7 @@ internal fun streamOpenPlayerScript(watchUrl: String, fallback: String, replace:
 
 val STREAM_DOCUMENT_START_SCRIPT = """
 (function () {
+  ${lockScriptsAtStart(STREAM_SCRIPT_POLICY)}
   try {
     sessionStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
     localStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
@@ -253,6 +321,8 @@ html.nfx-watch iframe[data-testid="player-iframe"] {
 // changes are tracked through history.pushState/replaceState and popstate.
 val STREAM_PAGE_SCRIPT = """
 (function () {
+  ${scriptPolicyFunction(STREAM_SCRIPT_POLICY)}
+  nfxScriptPolicy();
   try {
     sessionStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');
     localStorage.setItem('$STREAM_WELCOME_SEEN_KEY', 'true');

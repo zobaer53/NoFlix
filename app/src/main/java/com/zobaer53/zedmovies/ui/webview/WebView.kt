@@ -241,6 +241,10 @@ fun VideoWebView(
                         WebViewCompat.addDocumentStartJavaScript(
                             this, STREAM_DOCUMENT_START_SCRIPT, STREAM_ALLOWED_ORIGIN_RULES
                         )
+                        // Keeps ad scripts out of the other players the site embeds.
+                        WebViewCompat.addDocumentStartJavaScript(
+                            this, PLAYER_FRAME_DOCUMENT_START_SCRIPT, setOf("*")
+                        )
                     }
                     // Only the stream site's own origin gets the bridge object.
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
