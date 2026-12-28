@@ -243,4 +243,12 @@
     <string name="update_download_missing">下载的文件已不存在，请重新下载。</string>
     <string name="update_badge">有可用更新</string>
     <string name="bug_report_template">发生了什么？\n\n\n重现步骤：\n1.\n2.\n3.</string>
+    <string name="player_error_no_internet_title">没有网络连接</string>
+    <string name="player_error_no_internet_message">请检查 Wi-Fi 或移动数据。网络恢复后播放器会自动重新加载。</string>
+    <string name="player_error_unreachable_title">无法连接播放器</string>
+    <string name="player_error_unreachable_message">服务器暂时没有响应，请稍后再试。</string>
+    <string name="player_error_slow_title">加载时间过长</string>
+    <string name="player_error_slow_message">播放器响应缓慢，请重试或检查网络连接。</string>
+    <string name="player_error_retry">重试</string>
+    <string name="player_error_close">关闭</string>
 </resources>

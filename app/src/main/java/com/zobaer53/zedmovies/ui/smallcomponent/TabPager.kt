@@ -37,12 +37,12 @@ fun MediaTabPager(
     tvShowsTabContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
+    pagerState: PagerState = rememberPagerState(pageCount = { MediaTab.values().size }),
     backgroundColor: Color = Color.Transparent,
     selectedContentColor: Color = zedMoviesTheme.colors.accent,
     unselectedContentColor: Color = zedMoviesTheme.colors.textPrimary
 ) {
     val tabs = remember { MediaTab.values() }
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
     val selectedTabIndex = pagerState.currentPage
 
     Column(modifier = modifier.fillMaxSize()) {

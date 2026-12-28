@@ -18,6 +18,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +40,7 @@ import androidx.webkit.WebViewFeature
 import com.zobaer53.zedmovies.BuildConfig
 import com.zobaer53.zedmovies.R
 import io.github.edsuns.adfilter.AdFilter
+import kotlinx.coroutines.delay
 
 // RestrictedApi: addDocumentStartJavaScript is still marked internal in androidx.webkit 1.4.0;
 // the public version needs webkit 1.9+, which requires compileSdk 34.
@@ -76,6 +78,14 @@ fun VideoWebView(
     var showPageOpenedAt by remember { mutableStateOf(0L) }
     // When pages were last blocked, to stop a site redirect that comes back on every reload.
     val recentBlocks = remember { ArrayDeque<Long>() }
+    // Why the page can't be used (no internet, site down, too slow), shown instead of it. The
+    // site's own pages say "Not Found" for a plain network failure, and its buttons browse the site.
+    val online by rememberIsOnline()
+    val currentOnline by rememberUpdatedState(online)
+    var loadError by remember { mutableStateOf<PlayerLoadError?>(null) }
+    var pageLoading by remember { mutableStateOf(false) }
+    // Bumped by every page load, to restart the time limit for it.
+    var loadToken by remember { mutableIntStateOf(0) }
 
     // The player's "Upload .srt / .vtt" button is an <input type="file">, which a WebView only
     // opens through onShowFileChooser. Any file type is offered: Android has no MIME type for
@@ -102,7 +112,14 @@ fun VideoWebView(
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        levelOverlay?.let { if (it.playerPage != playerShown) it.playerPage = playerShown }
+        val showLevels = playerShown && loadError == null
+        levelOverlay?.let { if (it.playerPage != showLevels) it.playerPage = showLevels }
+    }
+
+    // Starts the page again, from the last page that was shown.
+    fun retryLoad() {
+        loadError = null
+        webView?.loadUrl(pageUrl)
     }
 
     // The brightness and volume buttons live in the window's decorView, above the Compose
@@ -121,7 +138,7 @@ fun VideoWebView(
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
-        overlay.playerPage = playerShown()
+        overlay.playerPage = playerShown() && loadError == null
         levelOverlay = overlay
         onDispose {
             if (levelOverlay === overlay) levelOverlay = null
@@ -189,6 +206,7 @@ fun VideoWebView(
         val view = webView
         val episode = parseStreamEpisode(pageUrl)
         when {
+            loadError != null -> activity?.finish()
             customView != null -> hideCustomView()
             view != null && episode != null -> openShowPage(view, episode)
             view?.canGoBack() == true -> view.goBack()
@@ -225,6 +243,28 @@ fun VideoWebView(
         }
     }
 
+    // The brightness and volume buttons are hidden behind an error.
+    LaunchedEffect(loadError) { updatePlayerChrome() }
+
+    // A page that starts loading and never finishes gets a way out; if it finishes later, the
+    // error goes away by itself (see onPageLoaded).
+    LaunchedEffect(loadToken, pageLoading) {
+        if (!pageLoading) return@LaunchedEffect
+        delay(PAGE_LOAD_LIMIT_MS)
+        if (loadError == null) loadError = PlayerLoadError.Slow
+    }
+
+    // Back online after a failed load: try again without making the user press the button.
+    var wasOffline by remember { mutableStateOf(false) }
+    LaunchedEffect(online) {
+        if (!online) {
+            wasOffline = true
+        } else if (wasOffline) {
+            wasOffline = false
+            if (loadError != null) retryLoad()
+        }
+    }
+
     // Add filter list subscriptions on first installation (once, not per WebView).
     LaunchedEffect(Unit) {
         if (!filter.hasInstallation) {
@@ -250,6 +290,7 @@ fun VideoWebView(
         onDispose { filterViewModel.onDirty.removeObserver(observer) }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     key(webViewGeneration) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -364,13 +405,32 @@ fun VideoWebView(
                             parseStreamEpisode(newUrl)?.let { currentOnEpisodeOpened(it) }
                         },
                         onPageLoaded = { view, loadedUrl ->
+                            pageLoading = false
+                            // The page can come from the cache while the device is offline: its
+                            // own requests then fail and it shows a misleading "not found".
+                            if (!currentOnline) {
+                                loadError = PlayerLoadError.NoInternet
+                            } else if (loadError == PlayerLoadError.Slow) {
+                                loadError = null
+                            }
                             val showId = clearHistoryOnShowPage
                             if (showId != null && isStreamShowUrl(loadedUrl, showId)) {
                                 view.clearHistory()
                                 clearHistoryOnShowPage = null
                             }
                         },
-                        onRendererGone = { onRendererGone() }
+                        onRendererGone = { onRendererGone() },
+                        onLoadStarted = {
+                            pageLoading = true
+                            loadToken++
+                        },
+                        onMainFrameError = { code ->
+                            pageLoading = false
+                            playerLoadError(code, currentOnline)?.let { loadError = it }
+                        },
+                        onMainFrameHttpError = { status ->
+                            playerHttpError(status, currentOnline)?.let { loadError = it }
+                        }
                     )
                     webView = this
 
@@ -384,9 +444,18 @@ fun VideoWebView(
             }
         )
     }
+    loadError?.let { error ->
+        PlayerLoadErrorScreen(
+            error = error,
+            onRetry = { retryLoad() },
+            onClose = { activity?.finish() }
+        )
+    }
+    }
 }
 
 private const val MAX_RENDERER_RECOVERIES = 3
 private const val MAX_BLOCKS_IN_WINDOW = 3
 private const val BLOCK_LOOP_WINDOW_MS = 15_000L
 private const val ANIME_REDIRECT_WINDOW_MS = 10_000L
+private const val PAGE_LOAD_LIMIT_MS = 30_000L

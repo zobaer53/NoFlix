@@ -251,4 +251,12 @@
     <string name="update_download_missing">El archivo descargado ya no está. Descárgalo de nuevo.</string>
     <string name="update_badge">Actualización disponible</string>
     <string name="bug_report_template">¿Qué pasó?\n\n\nPasos para reproducirlo:\n1.\n2.\n3.</string>
+    <string name="player_error_no_internet_title">Sin conexión a internet</string>
+    <string name="player_error_no_internet_message">Revisa tu Wi-Fi o tus datos móviles. El reproductor se recarga solo cuando vuelva la conexión.</string>
+    <string name="player_error_unreachable_title">No se puede acceder al reproductor</string>
+    <string name="player_error_unreachable_message">El servidor no responde ahora mismo. Inténtalo de nuevo en un momento.</string>
+    <string name="player_error_slow_title">Tarda demasiado en cargar</string>
+    <string name="player_error_slow_message">El reproductor responde con lentitud. Inténtalo de nuevo o revisa tu conexión.</string>
+    <string name="player_error_retry">Reintentar</string>
+    <string name="player_error_close">Cerrar</string>
 </resources>

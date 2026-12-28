@@ -249,4 +249,12 @@
     <!-- Bug report e-mail: read by the developer, so kept in English. -->
     <string name="bug_report_subject" translatable="false">NoFlix bug report (v%1$s)</string>
     <string name="bug_report_device_info" translatable="false">---\nDevice: %1$s %2$s\nAndroid: %3$s (API %4$d)\nApp: %5$s (%6$d)\nApp language: %7$s</string>
+    <string name="player_error_no_internet_title">No internet connection</string>
+    <string name="player_error_no_internet_message">Check your Wi-Fi or mobile data. The player reloads by itself when you\'re back online.</string>
+    <string name="player_error_unreachable_title">Can\'t reach the player</string>
+    <string name="player_error_unreachable_message">The server isn\'t answering right now. Try again in a moment.</string>
+    <string name="player_error_slow_title">Taking too long to load</string>
+    <string name="player_error_slow_message">The player is slow to respond. Try again, or check your connection.</string>
+    <string name="player_error_retry">Try again</string>
+    <string name="player_error_close">Close</string>
 </resources>
