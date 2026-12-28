@@ -3,6 +3,7 @@ package com.zobaer53.zedmovies.ui.webview
 import android.graphics.Bitmap
 import android.util.Log
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -14,7 +15,10 @@ class MyWebClient(
     private val pageAccess: (String) -> StreamPageAccess = { StreamPageAccess.Allowed },
     private val onUrlChange: (WebView, String) -> Unit = { _, _ -> },
     private val onPageLoaded: (WebView, String) -> Unit = { _, _ -> },
-    private val onRendererGone: (WebView) -> Unit = {}
+    private val onRendererGone: (WebView) -> Unit = {},
+    private val onLoadStarted: () -> Unit = {},
+    private val onMainFrameError: (errorCode: Int) -> Unit = {},
+    private val onMainFrameHttpError: (status: Int) -> Unit = {}
 ) : WebViewClient() {
 
     private val filter = AdFilter.get()
@@ -57,6 +61,7 @@ class MyWebClient(
     }
 
     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+        onLoadStarted()
         filter.performScript(view, url)
     }
 
@@ -67,6 +72,21 @@ class MyWebClient(
     override fun onPageFinished(view: WebView?, url: String?) {
         injectStreamPageStyle(view, url)
         if (view != null && url != null) onPageLoaded(view, url)
+    }
+
+    // Only the page itself: failed images, trackers and blocked ad requests are no reason to hide it.
+    override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+        if (request?.isForMainFrame == true && error != null) onMainFrameError(error.errorCode)
+    }
+
+    override fun onReceivedHttpError(
+        view: WebView?,
+        request: WebResourceRequest?,
+        errorResponse: WebResourceResponse?
+    ) {
+        if (request?.isForMainFrame == true && errorResponse != null) {
+            onMainFrameHttpError(errorResponse.statusCode)
+        }
     }
 
     override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {

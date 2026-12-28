@@ -247,4 +247,12 @@
     <string name="update_download_missing">डाउनलोड की गई फ़ाइल मौजूद नहीं है। इसे दोबारा डाउनलोड करें।</string>
     <string name="update_badge">अपडेट उपलब्ध</string>
     <string name="bug_report_template">क्या हुआ?\n\n\nदोबारा ऐसा करने के चरण:\n1.\n2.\n3.</string>
+    <string name="player_error_no_internet_title">इंटरनेट कनेक्शन नहीं है</string>
+    <string name="player_error_no_internet_message">अपना Wi-Fi या मोबाइल डेटा जाँचें। कनेक्शन वापस आने पर प्लेयर अपने आप दोबारा लोड हो जाएगा।</string>
+    <string name="player_error_unreachable_title">प्लेयर तक नहीं पहुँच सके</string>
+    <string name="player_error_unreachable_message">सर्वर अभी जवाब नहीं दे रहा। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="player_error_slow_title">लोड होने में बहुत समय लग रहा है</string>
+    <string name="player_error_slow_message">प्लेयर धीमा जवाब दे रहा है। फिर कोशिश करें या अपना कनेक्शन जाँचें।</string>
+    <string name="player_error_retry">फिर कोशिश करें</string>
+    <string name="player_error_close">बंद करें</string>
 </resources>

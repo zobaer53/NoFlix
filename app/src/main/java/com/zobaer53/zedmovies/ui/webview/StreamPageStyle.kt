@@ -272,7 +272,7 @@ val STREAM_DOCUMENT_START_SCRIPT = """
 })();
 """
 
-// Hides the site's logo header, bottom menu bar and footer, the "Cast" and "More Like This"
+// Hides the site's logo header, bottom menu bar and footer, its seasonal pop-ups, the "Cast" and "More Like This"
 // sections, the show page's "More like this" tab, and the player menu's wallet items (the last
 // three tagged nfx-hidden by the script below). The menu bar is a floating dock since the site's
 // late-2026 redesign (fixed, but no longer bottom-0); the app blocks the pages it leads to anyway.
@@ -283,6 +283,7 @@ private const val STREAM_PAGE_CSS = """
 header.sticky.top-0,
 nav.fixed,
 #root footer,
+[data-testid^="holiday"],
 .nfx-hidden { display: none !important; }
 
 html.nfx-watch, html.nfx-watch body {
@@ -361,6 +362,14 @@ val STREAM_PAGE_SCRIPT = """
     // "Continue" button, which closes it and records the dismissal like a user tap would.
     var welcome = d.querySelector('[data-testid="welcome-modal"] [data-testid="welcome-continue-btn"]');
     if (welcome) welcome.click();
+    // Seasonal pop-ups (a "holiday greeting" over the whole page that blocks every tap and
+    // looks like a page that never finishes loading): closed like a tap would, so the site
+    // records the dismissal, and hidden in case it has no close button.
+    d.querySelectorAll('[data-testid^="holiday"]').forEach(function (popup) {
+      var close = popup.querySelector('button[aria-label^="Close"]');
+      if (close) close.click();
+      popup.classList.add('nfx-hidden');
+    });
   }
   sync();
   hideSections();

@@ -26,7 +26,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesIconButton
@@ -52,6 +56,9 @@ import com.zobaer53.zedmovies.data.model.Movie
 import com.zobaer53.zedmovies.data.model.SearchFilters
 import com.zobaer53.zedmovies.data.model.TvShow
 import com.zobaer53.zedmovies.ui.smallcomponent.MediaTabPager
+import com.zobaer53.zedmovies.ui.smallcomponent.common.MediaTab
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import com.zobaer53.zedmovies.R
 import com.zobaer53.zedmovies.ui.smallcomponent.MoviesAndTvShowsContainer
 import com.zobaer53.zedmovies.ui.smallcomponent.MoviesContainer
@@ -154,7 +161,25 @@ private fun SearchScreen(
         AnimatedContent(targetState = uiState.isSearching, label = "") { isSearching ->
             if (isSearching) {
                 val isFiltered = uiState.filters.isActive
+                val pagerState = rememberPagerState(pageCount = { MediaTab.values().size })
+                // Results open on Movies, so a show that only exists under Tv Shows (or the other
+                // way round) would look like it isn't there: move to the tab that matches the query.
+                LaunchedEffect(uiState.query, uiState.filters, searchMovies, searchTvShows) {
+                    // Let the new search replace the previous results before reading them.
+                    delay(SEARCH_SETTLE_DELAY_MS)
+                    snapshotFlow {
+                        searchMovies.loadState.refresh !is LoadState.Loading &&
+                            searchTvShows.loadState.refresh !is LoadState.Loading
+                    }.first { it }
+                    suggestedSearchTab(
+                        query = uiState.query,
+                        topMovie = searchMovies.peek(0)?.title,
+                        topTvShow = searchTvShows.peek(0)?.name,
+                        current = MediaTab.values()[pagerState.currentPage]
+                    )?.let { pagerState.animateScrollToPage(it.ordinal) }
+                }
                 MediaTabPager(
+                    pagerState = pagerState,
                     moviesTabContent = {
                         if (uiState.unmatchableMovieGenres.isNotEmpty()) {
                             NoFilterResults(
@@ -360,3 +385,5 @@ private fun SuggestionsContent(
     }
 }
 
+
+private const val SEARCH_SETTLE_DELAY_MS = 400L

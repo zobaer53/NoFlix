@@ -251,4 +251,12 @@
     <string name="update_download_missing">Le fichier téléchargé a disparu. Télécharge-le à nouveau.</string>
     <string name="update_badge">Mise à jour disponible</string>
     <string name="bug_report_template">Que s\'est-il passé ?\n\n\nÉtapes pour reproduire le problème :\n1.\n2.\n3.</string>
+    <string name="player_error_no_internet_title">Pas de connexion internet</string>
+    <string name="player_error_no_internet_message">Vérifiez votre Wi-Fi ou vos données mobiles. Le lecteur se recharge tout seul au retour de la connexion.</string>
+    <string name="player_error_unreachable_title">Lecteur inaccessible</string>
+    <string name="player_error_unreachable_message">Le serveur ne répond pas pour le moment. Réessayez dans un instant.</string>
+    <string name="player_error_slow_title">Chargement trop long</string>
+    <string name="player_error_slow_message">Le lecteur répond lentement. Réessayez ou vérifiez votre connexion.</string>
+    <string name="player_error_retry">Réessayer</string>
+    <string name="player_error_close">Fermer</string>
 </resources>
