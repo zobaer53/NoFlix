@@ -7,15 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private val environment = CrashEnvironment("3.1.4", 30104, "Google Pixel", "16", 36)
-private val redactor = CrashRedactor(listOf("https://fakesite.example", "", "https://dl.othername.test"))
+private val redactor = CrashRedactor(
+    origins = listOf("https://fakesite.example", "", "https://dl.othername.test/api"),
+    siteNames = listOf("fakesite", "")
+)
 
 private fun exit(
     reason: ExitReason,
     time: Long,
     importance: Int = 100,
     description: String? = null,
-    trace: ByteArray? = null
-) = ProcessExit(reason, time, importance, description, 10, 20) { trace?.inputStream() }
+    trace: ByteArray? = null,
+    status: Int = 0
+) = ProcessExit(reason, time, importance, status, description, 10, 20) { trace?.inputStream() }
 
 class CrashReportTest {
     @Test
@@ -41,7 +45,8 @@ class CrashReportTest {
             "peer 10.0.0.1:8080 and [2001:db8::1]:443",
             "proxy.thing.net:3128",
             "blocked by fakesite.example",
-            "mirror FakeSite.to and api.othername.dev"
+            "mirror FakeSite.to and www.fakesite.co.uk",
+            "see dl.othername.test and v2.dl.othername.test."
         ).joinToString("\n")
 
         val redacted = redactor.redact(text)
@@ -62,14 +67,46 @@ class CrashReportTest {
     }
 
     @Test
-    fun binaryRedactionKeepsTheLength() {
-        val bytes = "\u0001\u0002https://thing.net/x\u0000tail".toByteArray(Charsets.ISO_8859_1)
+    fun siteNamesAreRedactedAsHostsOrWholeWords() {
+        // Made-up names that are also parts of ordinary identifiers.
+        val sites = CrashRedactor(
+            origins = listOf("https://draw.example", "https://lay.example", "https://api.inset.test"),
+            siteNames = listOf("draw", "lay")
+        )
+        val frames = listOf(
+            "\tat androidx.compose.foundation.layout.WindowInsets_androidKt.getSafeDrawing(WindowInsets.android.kt:12)",
+            "\tat androidx.compose.ui.draw.DrawModifierKt.drawBehind(DrawModifier.kt:3)",
+            "\tat androidx.compose.ui.layout.LayoutKt.Layout(Layout.kt:80)",
+            "\tat com.zobaer53.zedmovies.ui.home.HomeViewModel\$draw\$1.invokeSuspend(HomeViewModel.kt:40)",
+            "\tat kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:108)",
+            "\tat a.draw.lay(Unknown Source:2)",
+            "java.lang.IllegalStateException: Layout draw_pass drawable relay inset api.inset.other"
+        ).joinToString("\n")
 
-        val redacted = redactor.redact(bytes)
+        assertEquals(frames, sites.redact(frames))
 
-        assertEquals(bytes.size, redacted.size)
-        assertFalse(String(redacted, Charsets.ISO_8859_1).contains("thing"))
-        assertTrue(String(redacted, Charsets.ISO_8859_1).endsWith("\u0000tail"))
+        listOf(
+            "https://draw.xyz/a/b",
+            "draw.cc",
+            "www.draw.to",
+            "cdn.lay.net/x",
+            "Unable to resolve host \"draw.net\"",
+            "blocked by lay.",
+            "api.inset.test refused"
+        ).forEach {
+            val redacted = sites.redact(it)
+            assertTrue("$it -> $redacted", redacted.contains("<url>"))
+            assertFalse("$it -> $redacted", Regex("draw|lay|inset").containsMatchIn(redacted))
+        }
+    }
+
+    @Test(timeout = 10_000)
+    fun redactionOfLongTokensIsLinear() {
+        listOf("a", "a.", "a-", "a.a-", "[:", "1.").forEach { unit ->
+            val token = unit.repeat(200_000 / unit.length)
+
+            assertEquals(token, redactor.redact(token))
+        }
     }
 
     @Test
@@ -86,22 +123,22 @@ class CrashReportTest {
     }
 
     @Test
-    fun tombstoneIsAttachedAsBase64ButLeftOutOfTheBody() {
+    fun nativeCrashIsReportedWithoutTheTombstone() {
         val report = formatExit(
-            exit(ExitReason.NATIVE_CRASH, 5, trace = byteArrayOf(1, 2, 3)),
+            exit(ExitReason.NATIVE_CRASH, 5, description = "crash", trace = byteArrayOf(1, 2, 3), status = 11),
             environment,
             redactor
         )
 
-        assertTrue(report.contains("AQID"))
-        assertFalse(emailExcerpt(report).contains("AQID"))
+        assertTrue(report.contains("Exit: NATIVE_CRASH\nStatus: 11\n"))
+        assertTrue(report.contains("Importance: 100, PSS: 10 KB, RSS: 20 KB"))
+        assertTrue(report.endsWith("Description: crash\n"))
     }
 
     @Test
-    fun hugeTracesAreTrimmedOrLeftOut() {
+    fun hugeAnrTracesAreTrimmed() {
         val huge = ByteArray(1_000_000) { 'a'.code.toByte() }
 
-        assertTrue(formatExit(exit(ExitReason.NATIVE_CRASH, 5, trace = huge), environment, redactor).length < 1_000)
         val anr = formatExit(exit(ExitReason.ANR, 5, trace = huge), environment, redactor)
         assertTrue(anr.contains("[trace trimmed]"))
         assertTrue(anr.length < 200_000)
