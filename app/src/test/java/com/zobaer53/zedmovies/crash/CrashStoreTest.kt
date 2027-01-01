@@ -9,9 +9,9 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 private val environment = CrashEnvironment("1.0.0", 10000, "Maker Model", "16", 36)
-private val redactor = CrashRedactor(emptyList())
+private val redactor = CrashRedactor(emptyList(), emptyList())
 
-private fun exit(reason: ExitReason, time: Long) = ProcessExit(reason, time, 100, null, 0, 0) { null }
+private fun exit(reason: ExitReason, time: Long) = ProcessExit(reason, time, 100, 0, null, 0, 0) { null }
 
 class CrashStoreTest {
     @get:Rule

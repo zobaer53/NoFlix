@@ -27,10 +27,15 @@ internal class ProcessExit(
     val time: Long,
     /** RunningAppProcessInfo's IMPORTANCE_*: the lower, the more the user was looking at it. */
     val importance: Int,
+    /** The exit status, or the signal that ended the process. */
+    val status: Int,
     val description: String?,
     val pssKb: Long,
     val rssKb: Long,
-    /** The ANR trace (text) or native tombstone (protobuf), where Android kept one. */
+    /**
+     * The ANR trace (text) or native tombstone (protobuf), where Android kept one. Only the ANR
+     * trace is read: a binary tombstone can't be redacted safely.
+     */
     val openTrace: () -> InputStream?
 )
 
@@ -38,9 +43,7 @@ private const val ImportanceVisible = 200
 private const val MaxExits = 3
 private const val MaxStackChars = 100_000
 private const val MaxAnrBytes = 150_000
-private const val MaxTombstoneBytes = 256 * 1024
 internal const val MaxReportChars = 600_000
-private const val TombstoneMarker = "--- Native tombstone (protobuf, base64) ---"
 private const val TimePrefix = "Crashed-At: "
 
 /** Same crash seen by the exception handler and by Android's exit record. */
@@ -90,26 +93,15 @@ internal fun formatExit(
 ): String = buildString {
     append(header(exit.time, environment))
     appendLine("Exit: ${exit.reason}")
+    appendLine("Status: ${exit.status}")
     appendLine("Importance: ${exit.importance}, PSS: ${exit.pssKb} KB, RSS: ${exit.rssKb} KB")
     exit.description?.let { appendLine("Description: ${redactor.redact(it)}") }
-    when (exit.reason) {
-        ExitReason.ANR -> readTrace(exit, MaxAnrBytes)?.let { (bytes, complete) ->
+    if (exit.reason == ExitReason.ANR) {
+        readTrace(exit, MaxAnrBytes)?.let { (bytes, complete) ->
             appendLine()
             appendLine(redactor.redact(String(bytes, Charsets.UTF_8)))
             if (!complete) appendLine("[trace trimmed]")
         }
-
-        ExitReason.NATIVE_CRASH -> readTrace(exit, MaxTombstoneBytes)?.let { (bytes, complete) ->
-            appendLine()
-            if (complete) {
-                appendLine(TombstoneMarker)
-                appendLine(java.util.Base64.getMimeEncoder().encodeToString(redactor.redact(bytes)))
-            } else {
-                appendLine("[tombstone over ${MaxTombstoneBytes / 1024} KB, left out]")
-            }
-        }
-
-        else -> Unit
     }
 }
 
@@ -138,7 +130,7 @@ internal fun trimMiddle(text: String, maxChars: Int): String {
 
 /** The part of a report that goes in the e-mail's body; the attached file has all of it. */
 internal fun emailExcerpt(report: String, maxLines: Int = 80, maxChars: Int = 8_000): String {
-    val lines = report.substringBefore(TombstoneMarker).trimEnd().lines()
+    val lines = report.trimEnd().lines()
     val excerpt = lines.take(maxLines).joinToString("\n")
     return when {
         excerpt.length > maxChars -> excerpt.take(maxChars) + "\n[…]"

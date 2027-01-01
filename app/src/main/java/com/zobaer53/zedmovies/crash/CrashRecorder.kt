@@ -7,6 +7,8 @@ import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import com.zobaer53.zedmovies.BuildConfig
+import com.zobaer53.zedmovies.ui.webview.ALT_STREAM_SITE_NAME
+import com.zobaer53.zedmovies.ui.webview.STREAM_SITE_NAME
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -22,11 +24,13 @@ object CrashRecorder {
 
     private val redactor by lazy {
         CrashRedactor(
-            listOf(
+            origins = listOf(
                 BuildConfig.STREAM_BASE_URL,
                 BuildConfig.ALT_STREAM_BASE_URL,
                 BuildConfig.ALT_DOWNLOAD_API_URL
-            )
+            ),
+            // Not the download API's: its labels are ordinary words.
+            siteNames = listOf(STREAM_SITE_NAME, ALT_STREAM_SITE_NAME)
         )
     }
 
@@ -109,6 +113,7 @@ object CrashRecorder {
         },
         time = timestamp,
         importance = importance,
+        status = status,
         description = description,
         pssKb = pss,
         rssKb = rss,
