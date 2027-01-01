@@ -95,6 +95,15 @@ android {
             throw new GradleException("local.properties needs STREAM_BASE_URL=https://<host> (the streaming site's origin)")
         }
         buildConfigField "String","STREAM_BASE_URL","\"${streamBaseUrl}\""
+        // Optional second source ("Server 2") and the API its downloads come from, also kept out
+        // of the repo. Left out (CI without the secrets), Server 2 and downloads are hidden.
+        ["ALT_STREAM_BASE_URL", "ALT_DOWNLOAD_API_URL"].each { key ->
+            String value = properties.getProperty(key)?.trim()?.replaceAll('/+$', '') ?: ""
+            if (!value.isEmpty() && !value.matches('https://[^/?#]+')) {
+                throw new GradleException("local.properties: $key must be https://<host> (an origin) or left out")
+            }
+            buildConfigField "String", key, "\"${value}\""
+        }
     }
 
     signingConfigs {
