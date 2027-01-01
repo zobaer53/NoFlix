@@ -255,4 +255,15 @@
     <string name="player_error_slow_message">प्लेयर धीमा जवाब दे रहा है। फिर कोशिश करें या अपना कनेक्शन जाँचें।</string>
     <string name="player_error_retry">फिर कोशिश करें</string>
     <string name="player_error_close">बंद करें</string>
+    <!-- Server 2 -->
+    <string name="settings_section_playback">प्लेबैक</string>
+    <string name="settings_server">सर्वर</string>
+    <string name="settings_server_summary">अगर कोई टाइटल न चले तो सर्वर 2 आज़माएँ</string>
+    <string name="settings_server_1">सर्वर 1</string>
+    <string name="settings_server_2">सर्वर 2</string>
+    <string name="player_try_server_1">सर्वर 1 आज़माएँ</string>
+    <string name="player_try_server_2">सर्वर 2 आज़माएँ</string>
+    <string name="player_stall_try_server_1">वीडियो नहीं चल रहा? सर्वर 1 आज़माएँ</string>
+    <string name="player_stall_try_server_2">वीडियो नहीं चल रहा? सर्वर 2 आज़माएँ</string>
+    <string name="player_stall_dismiss">हटाएँ</string>
 </resources>

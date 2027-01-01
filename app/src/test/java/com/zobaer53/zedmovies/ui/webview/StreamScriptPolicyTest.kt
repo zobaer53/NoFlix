@@ -1,6 +1,11 @@
 package com.zobaer53.zedmovies.ui.webview
 
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StreamScriptPolicyTest {
@@ -31,5 +36,32 @@ class StreamScriptPolicyTest {
             ),
             scripts
         )
+    }
+
+    @Test
+    fun server2MayOnlyLoadItsOwnScriptsAndTheTwoServices() {
+        val scripts = ALT_STREAM_SCRIPT_POLICY.substringBefore(';').split(' ')
+        val own = if (isAltStreamConfigured) {
+            val host = ALT_STREAM_BASE_URL.removePrefix("https://").removePrefix("www.")
+            listOf("https://$host", "https://www.$host")
+        } else {
+            emptyList()
+        }
+
+        assertEquals("script-src", scripts.first())
+        assertEquals(
+            setOf("'self'", "'unsafe-inline'", "'unsafe-eval'", "blob:") + own +
+                setOf("https://challenges.cloudflare.com", "https://www.gstatic.com"),
+            scripts.drop(1).toSet()
+        )
+        assertFalse(ALT_STREAM_SCRIPT_POLICY.contains('*'))
+    }
+
+    @Test
+    fun framesOfOtherSitesAreLockedWhicheverServerPlays() {
+        val policy = Json.encodeToString(PLAYER_FRAME_SCRIPT_POLICY)
+        for (server in StreamServer.entries) {
+            assertTrue(server.frameDocumentStartScript.contains(policy))
+        }
     }
 }

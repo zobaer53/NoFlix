@@ -41,6 +41,7 @@ import com.zobaer53.zedmovies.R
 import com.zobaer53.zedmovies.domain.model.settings.AppearanceSettings
 import com.zobaer53.zedmovies.domain.model.settings.BackupResult
 import com.zobaer53.zedmovies.domain.model.settings.BackupStatus
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
 import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import com.zobaer53.zedmovies.ui.designsystem.theme.AppBackgrounds
@@ -58,6 +59,7 @@ import com.zobaer53.zedmovies.ui.settings.component.SettingsSegmentedControl
 import com.zobaer53.zedmovies.ui.settings.component.SettingsSwitch
 import com.zobaer53.zedmovies.ui.settings.component.SettingsTexts
 import com.zobaer53.zedmovies.ui.update.ReleasePageActivity
+import com.zobaer53.zedmovies.ui.webview.isAltStreamConfigured
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -139,6 +141,14 @@ private fun SettingsScreen(
                 onSelectBackground = { onEvent(SettingsEvent.SelectBackground(it, darkTheme)) }
             )
         }
+        if (isAltStreamConfigured) {
+            item(key = "playback") {
+                PlaybackSection(
+                    server = uiState.server,
+                    onSelectServer = { onEvent(SettingsEvent.SelectServer(it)) }
+                )
+            }
+        }
         item(key = "language") {
             LanguageSection(
                 selected = uiState.language,
@@ -218,6 +228,33 @@ private fun AppearanceSection(
                     stringResource(id = R.string.settings_background_option, it + 1)
                 },
                 onSelect = onSelectBackground
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlaybackSection(server: StreamServer, onSelectServer: (StreamServer) -> Unit) {
+    SettingsSection(title = stringResource(id = R.string.settings_section_playback)) {
+        Column(modifier = Modifier.padding(SettingsBlockPadding)) {
+            SettingsHeading(
+                iconResourceId = R.drawable.ic_settings_sync,
+                title = stringResource(id = R.string.settings_server),
+                summary = stringResource(id = R.string.settings_server_summary)
+            )
+            Spacer(modifier = Modifier.height(zedMoviesTheme.spacing.smallMedium))
+            SettingsSegmentedControl(
+                options = StreamServer.entries,
+                selected = server,
+                label = {
+                    stringResource(
+                        id = when (it) {
+                            StreamServer.Primary -> R.string.settings_server_1
+                            StreamServer.Alt -> R.string.settings_server_2
+                        }
+                    )
+                },
+                onSelect = onSelectServer
             )
         }
     }
