@@ -12,10 +12,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,7 +48,7 @@ import com.zobaer53.zedmovies.R
 import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 
 /** Why the player page isn't usable, shown by [PlayerLoadErrorScreen] instead of the site's page. */
-enum class PlayerLoadError(@StringRes val title: Int, @StringRes val message: Int) {
+enum class PlayerLoadError(@StringRes val title: Int, @StringRes val message: Int? = null) {
     /** The device is offline; the player reloads by itself when the connection returns. */
     NoInternet(R.string.player_error_no_internet_title, R.string.player_error_no_internet_message),
 
@@ -51,7 +56,10 @@ enum class PlayerLoadError(@StringRes val title: Int, @StringRes val message: In
     Unreachable(R.string.player_error_unreachable_title, R.string.player_error_unreachable_message),
 
     /** The page started loading and hasn't finished; cleared if it does. */
-    Slow(R.string.player_error_slow_title, R.string.player_error_slow_message)
+    Slow(R.string.player_error_slow_title, R.string.player_error_slow_message),
+
+    /** The site left the title's player for another of its pages: it can't play this title. */
+    Unavailable(R.string.player_page_unavailable)
 }
 
 /**
@@ -138,12 +146,14 @@ fun PlayerLoadErrorScreen(
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
-            Text(
-                text = stringResource(error.message),
-                color = SecondaryText,
-                fontSize = 15.sp,
-                textAlign = TextAlign.Center
-            )
+            error.message?.let {
+                Text(
+                    text = stringResource(it),
+                    color = SecondaryText,
+                    fontSize = 15.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
             Button(
                 onClick = onRetry,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
@@ -184,6 +194,7 @@ fun PlayerStallPrompt(
     }
     Row(
         modifier = modifier
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
             .padding(top = 12.dp, start = 72.dp, end = 72.dp)
             .background(ScreenBackground.copy(alpha = 0.92f), RoundedCornerShape(12.dp))
             .padding(start = 16.dp, end = 4.dp),
