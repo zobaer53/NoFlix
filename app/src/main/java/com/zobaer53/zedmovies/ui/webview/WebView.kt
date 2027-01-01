@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -30,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
@@ -39,6 +41,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.zobaer53.zedmovies.BuildConfig
 import com.zobaer53.zedmovies.R
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 import io.github.edsuns.adfilter.AdFilter
 import kotlinx.coroutines.delay
 
@@ -50,6 +53,9 @@ fun VideoWebView(
     url: String,
     tmdbId: Int,
     lifecycleOwner: LifecycleOwner,
+    server: StreamServer = StreamServer.Primary,
+    // Restarts the player on the other server; null when there is no other one.
+    onSwitchServer: (() -> Unit)? = null,
     onEpisodeOpened: (StreamEpisode) -> Unit = {},
     onWatchProgress: (String) -> Unit = {}
 ) {
@@ -86,6 +92,11 @@ fun VideoWebView(
     var pageLoading by remember { mutableStateOf(false) }
     // Bumped by every page load, to restart the time limit for it.
     var loadToken by remember { mutableIntStateOf(0) }
+    // The stall prompt: offered once, when a loaded player page never reports a playing video.
+    var playerPageLoads by remember { mutableIntStateOf(0) }
+    var playbackStarted by remember { mutableStateOf(false) }
+    var stallPromptDone by remember { mutableStateOf(false) }
+    var showStallPrompt by remember { mutableStateOf(false) }
 
     // The player's "Upload .srt / .vtt" button is an <input type="file">, which a WebView only
     // opens through onShowFileChooser. Any file type is offered: Android has no MIME type for
@@ -97,7 +108,7 @@ fun VideoWebView(
     }
 
     // Whether a player page or full-screen video is shown (not the TV show page).
-    fun playerShown() = customView != null || isStreamWatchUrl(pageUrl)
+    fun playerShown() = customView != null || server.isWatchUrl(pageUrl)
 
     // Videos (watch pages and full-screen players) play in landscape; every other page is
     // a phone layout, so it's locked to portrait. Unlocking instead would leave the app
@@ -141,6 +152,8 @@ fun VideoWebView(
         overlay.playerPage = playerShown() && loadError == null
         levelOverlay = overlay
         onDispose {
+            // A player restarted on the other server must not leave its full-screen video behind.
+            customView?.let(decor::removeView)
             if (levelOverlay === overlay) levelOverlay = null
             overlay.release()
             decor.removeView(overlay)
@@ -176,6 +189,8 @@ fun VideoWebView(
     // yet, the site sent the start page somewhere else, so there's nothing to play.
     fun leaveBlockedPage(view: WebView, blockedUrl: String) {
         if (BuildConfig.DEBUG) Log.d("NoFlixAdBlock", "blocked page $blockedUrl")
+        // Already given up on the page: emptying it below is reported here as well.
+        if (loadError == PlayerLoadError.Unavailable) return
         val now = SystemClock.elapsedRealtime()
         while (recentBlocks.isNotEmpty() && now - recentBlocks.first() > BLOCK_LOOP_WINDOW_MS) {
             recentBlocks.removeFirst()
@@ -186,6 +201,20 @@ fun VideoWebView(
         val isLooping = recentBlocks.size > MAX_BLOCKS_IN_WINDOW
         view.post {
             if (webView !== view) return@post
+            if (server == StreamServer.Alt) {
+                if (pageShown && isAltStreamTitlePage(blockedUrl, tmdbId)) {
+                    // Its Back button: close the player, without showing the title page.
+                    view.visibility = View.INVISIBLE
+                    activity?.finish()
+                } else {
+                    // The site sent the player elsewhere (home, "not found"), as for a title it
+                    // doesn't have. Say so, and don't leave that page running behind the message.
+                    loadError = PlayerLoadError.Unavailable
+                    view.stopLoading()
+                    view.loadUrl("about:blank")
+                }
+                return@post
+            }
             when {
                 isLooping -> activity?.let {
                     Log.w("NoFlixWebView", "player page keeps leaving for a blocked page")
@@ -208,6 +237,8 @@ fun VideoWebView(
         when {
             loadError != null -> activity?.finish()
             customView != null -> hideCustomView()
+            // Server 2 has no show page, and its history only steps back through episodes.
+            server == StreamServer.Alt -> activity?.finish()
             view != null && episode != null -> openShowPage(view, episode)
             view?.canGoBack() == true -> view.goBack()
             else -> activity?.finish()
@@ -225,7 +256,7 @@ fun VideoWebView(
 
     fun pageAccess(url: String): StreamPageAccess {
         adoptAnimeRoute(url)
-        return streamPageAccess(url, tmdbId, animeId)
+        return server.pageAccess(url, tmdbId, animeId)
     }
 
     // A dead renderer leaves its WebView unusable: drop it and build a new one on the page
@@ -252,6 +283,23 @@ fun VideoWebView(
         if (!pageLoading) return@LaunchedEffect
         delay(PAGE_LOAD_LIMIT_MS)
         if (loadError == null) loadError = PlayerLoadError.Slow
+    }
+
+    // No video 25 s after a player page loaded: suggest the other server, once per playback.
+    // The banner can't be seen over full-screen video, so the wait starts again on leaving it.
+    LaunchedEffect(playerPageLoads, customView != null) {
+        if (playerPageLoads == 0 || onSwitchServer == null || customView != null) return@LaunchedEffect
+        delay(STALL_LIMIT_MS)
+        if (playbackStarted || stallPromptDone || loadError != null || !server.isWatchUrl(pageUrl)) {
+            return@LaunchedEffect
+        }
+        // Server 1's embedded players (another company's frame) can't report playback.
+        webView?.evaluateJavascript(EMBEDDED_PLAYER_CHECK) { embedded ->
+            if (embedded != "true" && !playbackStarted && !stallPromptDone && customView == null) {
+                stallPromptDone = true
+                showStallPrompt = true
+            }
+        }
     }
 
     // Back online after a failed load: try again without making the user press the button.
@@ -299,6 +347,13 @@ fun VideoWebView(
                     WebView.setWebContentsDebuggingEnabled(true)
                 }
                 WebView(context).apply {
+                    // AndroidView's default is wrap-content, for which Chromium resolves CSS
+                    // viewport units (vh, dvh) to 0: Server 2's menus then collapse to nothing.
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+
                     // Setup AdblockAndroid for this WebView.
                     filter.setupWebView(this)
 
@@ -315,19 +370,27 @@ fun VideoWebView(
                     }
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         WebViewCompat.addDocumentStartJavaScript(
-                            this, STREAM_DOCUMENT_START_SCRIPT, STREAM_ALLOWED_ORIGIN_RULES
+                            this, server.documentStartScript, server.originRules
                         )
                         // Keeps ad scripts out of the other players the site embeds.
                         WebViewCompat.addDocumentStartJavaScript(
-                            this, PLAYER_FRAME_DOCUMENT_START_SCRIPT, setOf("*")
+                            this, server.frameDocumentStartScript, setOf("*")
                         )
                     }
                     // Only the stream site's own origin gets the bridge object.
                     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                         WebViewCompat.addWebMessageListener(
-                            this, STREAM_BRIDGE_NAME, STREAM_ALLOWED_ORIGIN_RULES
+                            this, STREAM_BRIDGE_NAME, server.originRules
                         ) { _, message, _, isMainFrame, _ ->
-                            if (isMainFrame) message.data?.let { currentOnWatchProgress(it) }
+                            if (isMainFrame) {
+                                message.data?.let {
+                                    if (parsePlaybackActiveSignal(it) != null) {
+                                        playbackStarted = true
+                                        showStallPrompt = false
+                                    }
+                                    currentOnWatchProgress(it)
+                                }
+                            }
                         }
                     }
                     webChromeClient = object : WebChromeClient() {
@@ -378,6 +441,8 @@ fun VideoWebView(
                     }
 
                     webViewClient = MyWebClient(
+                        server = server,
+                        onSitePageBlocked = { view, blockedUrl -> leaveBlockedPage(view, blockedUrl) },
                         pageAccess = { pageAccess(it) },
                         onUrlChange = onUrlChange@{ view, newUrl ->
                             when (val access = pageAccess(newUrl)) {
@@ -406,6 +471,7 @@ fun VideoWebView(
                         },
                         onPageLoaded = { view, loadedUrl ->
                             pageLoading = false
+                            if (server.isWatchUrl(loadedUrl)) playerPageLoads++
                             // The page can come from the cache while the device is offline: its
                             // own requests then fail and it shows a misleading "not found".
                             if (!currentOnline) {
@@ -444,9 +510,19 @@ fun VideoWebView(
             }
         )
     }
+    if (showStallPrompt && loadError == null && onSwitchServer != null && server.isWatchUrl(pageUrl)) {
+        PlayerStallPrompt(
+            server = server,
+            onSwitch = { onSwitchServer() },
+            onDismiss = { showStallPrompt = false },
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
+    }
     loadError?.let { error ->
         PlayerLoadErrorScreen(
             error = error,
+            server = server,
+            onSwitchServer = onSwitchServer,
             onRetry = { retryLoad() },
             onClose = { activity?.finish() }
         )
@@ -459,3 +535,5 @@ private const val MAX_BLOCKS_IN_WINDOW = 3
 private const val BLOCK_LOOP_WINDOW_MS = 15_000L
 private const val ANIME_REDIRECT_WINDOW_MS = 10_000L
 private const val PAGE_LOAD_LIMIT_MS = 30_000L
+private const val STALL_LIMIT_MS = 25_000L
+private const val EMBEDDED_PLAYER_CHECK = "!!document.querySelector('iframe[data-testid=player-iframe]')"

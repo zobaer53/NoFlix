@@ -15,10 +15,9 @@ name: 10_player_levels
 - extendedWaitUntil:
     visible: "Overview"
     timeout: 20000
-# Only the play icon is clickable (its content description is "Rating").
 - assertVisible: "Play"
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 - extendedWaitUntil:
     notVisible: "Overview"

@@ -1,5 +1,6 @@
 package com.zobaer53.zedmovies.ui.settings
 
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
 
 sealed interface SettingsEvent {
@@ -9,6 +10,8 @@ sealed interface SettingsEvent {
     data class SelectBackground(val index: Int, val darkTheme: Boolean) : SettingsEvent
 
     data class SelectLanguage(val language: AppLanguage) : SettingsEvent
+
+    data class SelectServer(val server: StreamServer) : SettingsEvent
 
     /** Re-reads the app language, which can also change in the system's app settings. */
     data object RefreshLanguage : SettingsEvent

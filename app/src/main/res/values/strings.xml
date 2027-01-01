@@ -246,6 +246,7 @@
     <string name="language_native_hindi" translatable="false">हिन्दी</string>
     <string name="language_native_spanish" translatable="false">Español</string>
     <string name="language_native_french" translatable="false">Français</string>
+    <string name="language_native_indonesian" translatable="false">Bahasa Indonesia</string>
     <!-- Bug report e-mail: read by the developer, so kept in English. -->
     <string name="bug_report_subject" translatable="false">NoFlix bug report (v%1$s)</string>
     <string name="bug_report_device_info" translatable="false">---\nDevice: %1$s %2$s\nAndroid: %3$s (API %4$d)\nApp: %5$s (%6$d)\nApp language: %7$s</string>
@@ -257,4 +258,37 @@
     <string name="player_error_slow_message">The player is slow to respond. Try again, or check your connection.</string>
     <string name="player_error_retry">Try again</string>
     <string name="player_error_close">Close</string>
+    <!-- Downloads -->
+    <string name="download">Download</string>
+    <string name="download_beta">Beta</string>
+    <string name="download_beta_note">Downloads are in beta and still a work in progress. Many links don\'t work yet, so only working ones are shown.</string>
+    <string name="download_checking">Checking links…</string>
+    <string name="download_loading_episodes">Loading episodes…</string>
+    <string name="download_none">No download available right now</string>
+    <string name="download_retry">Retry</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed_start">Couldn\'t start the download</string>
+    <string name="download_permission_needed">Allow storage access to save downloads.</string>
+    <string name="download_season">Season %1$d</string>
+    <string name="download_choose_episode">Choose an episode</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
+    <string name="download_change_episode">Change episode</string>
+    <string name="download_unknown_quality">Unknown quality</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Playback</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_server_summary">Try Server 2 if a title won\'t play</string>
+    <string name="settings_server_1">Server 1</string>
+    <string name="settings_server_2">Server 2</string>
+    <string name="player_try_server_1">Try Server 1</string>
+    <string name="player_try_server_2">Try Server 2</string>
+    <string name="player_stall_try_server_1">Not playing? Try Server 1</string>
+    <string name="player_stall_try_server_2">Not playing? Try Server 2</string>
+    <string name="player_stall_dismiss">Dismiss</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix closed unexpectedly last time. Send a crash report?</string>
+    <string name="crash_prompt_send">Send</string>
+    <string name="crash_prompt_dismiss">Not now</string>
 </resources>

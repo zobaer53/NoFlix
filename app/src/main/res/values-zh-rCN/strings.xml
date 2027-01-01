@@ -251,4 +251,37 @@
     <string name="player_error_slow_message">播放器响应缓慢，请重试或检查网络连接。</string>
     <string name="player_error_retry">重试</string>
     <string name="player_error_close">关闭</string>
+    <!-- Downloads -->
+    <string name="download">下载</string>
+    <string name="download_beta">测试版</string>
+    <string name="download_beta_note">下载功能仍处于测试阶段，正在完善中。许多链接暂时无法使用，因此只显示可用的链接。</string>
+    <string name="download_checking">正在检查链接…</string>
+    <string name="download_loading_episodes">正在加载剧集…</string>
+    <string name="download_none">目前没有可用的下载</string>
+    <string name="download_retry">重试</string>
+    <string name="download_started">已开始下载</string>
+    <string name="download_failed_start">无法开始下载</string>
+    <string name="download_permission_needed">请允许访问存储空间以保存下载内容。</string>
+    <string name="download_season">第%1$d季</string>
+    <string name="download_choose_episode">选择一集</string>
+    <string name="download_episode_label">第%1$d季 · 第%2$d集</string>
+    <string name="download_change_episode">更换剧集</string>
+    <string name="download_unknown_quality">画质未知</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">播放</string>
+    <string name="settings_server">服务器</string>
+    <string name="settings_server_summary">如果影片无法播放，请尝试服务器 2</string>
+    <string name="settings_server_1">服务器 1</string>
+    <string name="settings_server_2">服务器 2</string>
+    <string name="player_try_server_1">尝试服务器 1</string>
+    <string name="player_try_server_2">尝试服务器 2</string>
+    <string name="player_stall_try_server_1">无法播放？试试服务器 1</string>
+    <string name="player_stall_try_server_2">无法播放？试试服务器 2</string>
+    <string name="player_stall_dismiss">忽略</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix 上次意外关闭了。要发送崩溃报告吗？</string>
+    <string name="crash_prompt_send">发送</string>
+    <string name="crash_prompt_dismiss">暂不</string>
 </resources>

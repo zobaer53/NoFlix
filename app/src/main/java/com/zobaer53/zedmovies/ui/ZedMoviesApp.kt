@@ -36,6 +36,7 @@ import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
 import com.zobaer53.zedmovies.navigation.ZedMoviesNavHost
 import com.zobaer53.zedmovies.domain.model.update.needsAttention
 import com.zobaer53.zedmovies.ui.component.zedMoviesBottomBar
+import com.zobaer53.zedmovies.ui.crash.CrashPrompt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Suppress("ModifierMissing")
@@ -59,6 +60,8 @@ fun zedMoviesApp(
         // follow the theme's primary color.
         val systemBarsColor = zedMoviesTheme.colors.primary
         LaunchedEffect(systemBarsColor) { appState.setSystemBarsColor(systemBarsColor) }
+
+        CrashPrompt()
 
         CompositionLocalProvider(
             LocalSnackbarHostState provides appState.snackbarHostState

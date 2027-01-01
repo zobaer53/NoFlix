@@ -15,7 +15,7 @@ name: 09_player_menus
     visible: "Overview"
     timeout: 20000
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 - extendedWaitUntil:
     notVisible: "Overview"

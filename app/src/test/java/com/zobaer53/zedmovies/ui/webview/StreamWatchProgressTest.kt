@@ -93,4 +93,20 @@ class StreamWatchProgressTest {
             }
         }
     }
+
+    // Server 2's script (ALT_STREAM_DOCUMENT_START_SCRIPT) posts the same list format.
+    @Test
+    fun `server 2's progress list is read like server 1's`() {
+        val json = """[{"mediaType":"tv","id":"1396","timestamp":125.5,"duration":3480.2,
+            "completed":false,"updatedAt":1798800000000,"season":2,"episode":3},
+            {"mediaType":"movie","id":"550","timestamp":10,"duration":8348,"completed":false,"updatedAt":1}]"""
+
+        val entry = parseStreamWatchProgress(json).single()
+
+        assertEquals(1396, entry.tvShowId)
+        assertEquals(2, entry.season)
+        assertEquals(3, entry.episode)
+        assertEquals(125.5, entry.positionSeconds!!, 0.0)
+        assertEquals(1798800000000, entry.updatedAt)
+    }
 }

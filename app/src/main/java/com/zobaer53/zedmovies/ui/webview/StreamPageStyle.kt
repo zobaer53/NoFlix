@@ -4,13 +4,20 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.json.JSONObject
 
-/** Allowed origin rules for WebMessageListener and DocumentStartScript. */
+/**
+ * Allowed origin rules for WebMessageListener and DocumentStartScript: the site and the mirrors
+ * it redirects to. Origin rules can't wildcard a TLD, so a mirror on a TLD missing here gets no
+ * bridge and no document-start script (no early ad-script lock) at all.
+ */
 val STREAM_ALLOWED_ORIGIN_RULES: Set<String> =
-    setOf(STREAM_BASE_URL) + listOf("cc", "com", "xyz", "to", "net").flatMap { tld ->
+    setOf(STREAM_BASE_URL) + listOf("cc", "com", "xyz", "to", "net", "app").flatMap { tld ->
         listOf("https://$STREAM_SITE_NAME.$tld", "https://*.$STREAM_SITE_NAME.$tld")
     }
 
 private val STREAM_WELCOME_SEEN_KEY = "${STREAM_SITE_NAME}_welcome_seen"
+
+/** Server 2's own origin, with and without `www.`; empty when it isn't configured. */
+val ALT_STREAM_ALLOWED_ORIGIN_RULES: Set<String> = ALT_STREAM_HOSTS.map { "https://$it" }.toSet()
 
 /** The JS object the stream site's pages post its resume data to (see [STREAM_DOCUMENT_START_SCRIPT]). */
 const val STREAM_BRIDGE_NAME = "NoFlixBridge"
@@ -30,6 +37,9 @@ private fun scriptPolicy(sources: Collection<String>): String =
  * scripts are limited: the video, its data and the player frames are not.
  */
 internal val STREAM_SCRIPT_POLICY: String = scriptPolicy(STREAM_ALLOWED_ORIGIN_RULES)
+
+/** Server 2's pages: its own scripts and the same two services. Its analytics script is refused. */
+internal val ALT_STREAM_SCRIPT_POLICY: String = scriptPolicy(ALT_STREAM_ALLOWED_ORIGIN_RULES)
 
 /**
  * The same for the other companies' players the site embeds in a frame (its backup server),
@@ -68,10 +78,15 @@ if (!nfxScriptPolicy()) {
  * Runs at the start of every frame of every origin and locks down the ones that aren't the
  * stream site's (those are handled by [STREAM_DOCUMENT_START_SCRIPT]).
  */
-val PLAYER_FRAME_DOCUMENT_START_SCRIPT = """
+val PLAYER_FRAME_DOCUMENT_START_SCRIPT = playerFrameScript(STREAM_ALLOWED_ORIGIN_RULES)
+
+/** The same while Server 2 plays, whose own frames are the ones left out. */
+val ALT_PLAYER_FRAME_DOCUMENT_START_SCRIPT = playerFrameScript(ALT_STREAM_ALLOWED_ORIGIN_RULES)
+
+private fun playerFrameScript(siteRules: Set<String>) = """
 (function () {
   if (window.top === window || !/^https?:$/.test(location.protocol)) return;
-  var site = ${Json.encodeToString(STREAM_ALLOWED_ORIGIN_RULES.toList())}.some(function (rule) {
+  var site = ${Json.encodeToString(siteRules.toList())}.some(function (rule) {
     var i = rule.indexOf('://*.');
     return i < 0 ? location.origin === rule
       : location.protocol === rule.slice(0, i + 1) && location.hostname.endsWith(rule.slice(i + 4));
@@ -79,6 +94,33 @@ val PLAYER_FRAME_DOCUMENT_START_SCRIPT = """
   if (site) return;
   ${lockScriptsAtStart(PLAYER_FRAME_SCRIPT_POLICY)}
 })();
+"""
+
+// Declares notifyPlaybackActive(video), which tells the app that a video is really playing.
+private val NOTIFY_PLAYBACK_ACTIVE_FUNCTION = """
+  var lastPlaybackActive = 0;
+  function notifyPlaybackActive(video) {
+    // timeupdate fires several times a second: the app needs no more than one report in 5 s.
+    if (Date.now() - lastPlaybackActive < 5000) return;
+    if (!video || video.tagName !== 'VIDEO') return;
+    var r = video.getBoundingClientRect();
+    if (video.videoWidth > 0 && video.videoHeight > 0 && r.height > 50 && !video.paused && video.currentTime > 0) {
+      try {
+        var bridge = window.$STREAM_BRIDGE_NAME;
+        if (bridge) {
+          lastPlaybackActive = Date.now();
+          bridge.postMessage(JSON.stringify({
+            type: 'playback_active',
+            videoWidth: video.videoWidth,
+            videoHeight: video.videoHeight,
+            renderedWidth: Math.round(r.width),
+            renderedHeight: Math.round(r.height),
+            currentTime: Math.round(video.currentTime * 10) / 10
+          }));
+        }
+      } catch (e) {}
+    }
+  }
 """
 
 // Runs in every stream-site frame before the site's own scripts.
@@ -227,26 +269,7 @@ val STREAM_DOCUMENT_START_SCRIPT = """
     } catch (e) {}
   }
 
-  function notifyPlaybackActive(video) {
-    if (!video || video.tagName !== 'VIDEO') return;
-    var r = video.getBoundingClientRect();
-    if (video.videoWidth > 0 && video.videoHeight > 0 && r.height > 50 && !video.paused && video.currentTime > 0) {
-      try {
-        var bridge = window.$STREAM_BRIDGE_NAME;
-        if (bridge) {
-          bridge.postMessage(JSON.stringify({
-            type: 'playback_active',
-            videoWidth: video.videoWidth,
-            videoHeight: video.videoHeight,
-            renderedWidth: Math.round(r.width),
-            renderedHeight: Math.round(r.height),
-            currentTime: Math.round(video.currentTime * 10) / 10
-          }));
-        }
-      } catch (e) {}
-    }
-  }
-
+$NOTIFY_PLAYBACK_ACTIVE_FUNCTION
   var lastRecord = 0;
   document.addEventListener('timeupdate', function (e) {
     if (e.target && e.target.tagName === 'VIDEO') {
@@ -277,8 +300,8 @@ val STREAM_DOCUMENT_START_SCRIPT = """
 // three tagged nfx-hidden by the script below). The menu bar is a floating dock since the site's
 // late-2026 redesign (fixed, but no longer bottom-0); the app blocks the pages it leads to anyway.
 // On /watch/ and /embed/ pages the player is stretched over the whole viewport so the video plays
-// full screen. Tailwind's h-screen uses 100vh which collapses to 0 inside Compose-hosted WebViews,
-// so explicit 100% height and fixed inset pinning are required.
+// full screen, with explicit 100% height and fixed inset pinning rather than the site's vh-based
+// h-screen (which collapses to 0 in a wrap-content WebView, see WebView.kt).
 private const val STREAM_PAGE_CSS = """
 header.sticky.top-0,
 nav.fixed,
@@ -385,6 +408,126 @@ val STREAM_PAGE_SCRIPT = """
       };
     });
     window.addEventListener('popstate', sync);
+  }
+})();
+"""
+
+
+/** The localStorage key the app keeps Server 2's resume data under, in Server 1's list format. */
+private const val ALT_STREAM_PROGRESS_KEY = "noflix_watch_progress_v1"
+
+// Runs in every Server 2 frame before the site's own scripts: locks out other scripts, and the
+// top frame records the video's progress and posts it to the app, like Server 1's script does.
+// Episodes change in place (pushState), so a video's progress is filed under the page it was
+// loaded on, not the one shown by the time of its last events.
+val ALT_STREAM_DOCUMENT_START_SCRIPT = """
+(function () {
+  ${lockScriptsAtStart(ALT_STREAM_SCRIPT_POLICY)}
+  if (window.top !== window) return;
+  var key = '$ALT_STREAM_PROGRESS_KEY', last = null, timer = 0;
+  function post() {
+    timer = 0;
+    try {
+      var bridge = window.$STREAM_BRIDGE_NAME, value = localStorage.getItem(key);
+      if (bridge && value && value !== last) { last = value; bridge.postMessage(value); }
+    } catch (e) {}
+  }
+  function schedule() { if (!timer) timer = setTimeout(post, 1000); }
+  window.addEventListener('pagehide', post);
+
+  function recordVideoProgress(video) {
+    if (!video.duration || !isFinite(video.duration)) return;
+    var path = video.__nfxPath || location.pathname;
+    var match = path.match(/^\/watch\/(?:movie\/(\d+)|tv\/(\d+)\/(\d+)\/(\d+))\/?$/);
+    if (!match) return;
+    var time = video.currentTime || 0;
+    if (time <= 0) return;
+    var entry = {
+      mediaType: match[1] ? 'movie' : 'tv',
+      id: match[1] || match[2],
+      timestamp: time,
+      duration: video.duration,
+      completed: time / video.duration >= 0.92,
+      updatedAt: Date.now()
+    };
+    if (match[2]) {
+      entry.season = parseInt(match[3], 10);
+      entry.episode = parseInt(match[4], 10);
+    }
+    function entryKey(it) { return [it.mediaType, it.id, it.season, it.episode].join(':'); }
+    try {
+      var list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(list)) list = [];
+      list = list.filter(function (it) { return it && it.id && entryKey(it) !== entryKey(entry); });
+      list.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 30)));
+      schedule();
+    } catch (e) {}
+  }
+$NOTIFY_PLAYBACK_ACTIVE_FUNCTION
+  var lastRecord = 0;
+  ['loadedmetadata', 'timeupdate', 'playing', 'pause', 'ended'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var video = e.target;
+      if (!video || video.tagName !== 'VIDEO') return;
+      if (type === 'loadedmetadata') { video.__nfxPath = location.pathname; return; }
+      if (type === 'timeupdate' || type === 'playing') notifyPlaybackActive(video);
+      if (type === 'timeupdate') {
+        var now = Date.now();
+        if (now - lastRecord < 3000) return;
+        lastRecord = now;
+      }
+      recordVideoProgress(video);
+    }, true);
+  });
+})();
+"""
+
+// Server 2's watch page is the player. Hidden: what leads off the title, which is the button to
+// the title page ("View details") and the Watch Party (tagged nfx-hidden below, by its text). Its
+// Back button stays: the app closes the player on it. The player is pinned over the whole
+// screen.
+private const val ALT_STREAM_PAGE_CSS = """
+.player-root button[title="View details"],
+.nfx-hidden { display: none !important; }
+
+html, body {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+
+.player-root {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+"""
+
+// Idempotent: safe to run on every page callback.
+val ALT_STREAM_PAGE_SCRIPT = """
+(function () {
+  ${scriptPolicyFunction(ALT_STREAM_SCRIPT_POLICY)}
+  nfxScriptPolicy();
+  var d = document;
+  if (!d.getElementById('nfx-style')) {
+    var s = d.createElement('style');
+    s.id = 'nfx-style';
+    s.textContent = ${Json.encodeToString(ALT_STREAM_PAGE_CSS)};
+    (d.head || d.documentElement).appendChild(s);
+  }
+  function hide() {
+    d.querySelectorAll('.player-root button').forEach(function (b) {
+      if (/^Watch Party$/i.test(b.textContent.trim())) b.classList.add('nfx-hidden');
+    });
+  }
+  hide();
+  if (!window.__nfxHooked) {
+    window.__nfxHooked = true;
+    new MutationObserver(hide).observe(d.documentElement, { childList: true, subtree: true });
   }
 })();
 """

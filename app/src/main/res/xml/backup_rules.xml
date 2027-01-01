@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: back up everything except the unsent crash log (see CrashStore), so
+     a restored phone doesn't offer to report a crash that happened on the old one. -->
+<full-backup-content>
+    <exclude domain="file" path="crash/" />
+</full-backup-content>

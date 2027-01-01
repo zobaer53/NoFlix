@@ -6,8 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -44,6 +44,9 @@ import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesPlaceholder
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
 import com.zobaer53.zedmovies.data.model.Credits
 import com.zobaer53.zedmovies.data.model.ReleaseDate
+import com.zobaer53.zedmovies.ui.details.download.DownloadItem
+import com.zobaer53.zedmovies.ui.details.download.DownloadTitle
+import com.zobaer53.zedmovies.ui.details.download.isDownloadConfigured
 import com.zobaer53.zedmovies.ui.smallcomponent.RatingItem
 import com.zobaer53.zedmovies.R
 
@@ -68,6 +71,7 @@ internal fun DetailsItem(
     modifier: Modifier = Modifier,
     playLabel: String? = null,
     playCaption: String? = null,
+    downloadSeason: Int? = null,
     windowInsets: WindowInsets = WindowInsets.safeDrawing.only(
         WindowInsetsSides.Horizontal + WindowInsetsSides.Top
     ),
@@ -189,9 +193,14 @@ internal fun DetailsItem(
                                 rating = PlaceholderRating
                             )
                         } else {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(zedMoviesTheme.spacing.small),
-                                verticalAlignment = Alignment.CenterVertically
+                            // Wraps on narrow screens, where three chips don't fit in a row.
+                            FlowRow(
+                                modifier = Modifier.padding(horizontal = zedMoviesTheme.spacing.small),
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    zedMoviesTheme.spacing.small,
+                                    Alignment.CenterHorizontally
+                                ),
+                                verticalArrangement = Arrangement.spacedBy(zedMoviesTheme.spacing.small)
                             ) {
                                 RatingItem(
                                     type,
@@ -202,6 +211,17 @@ internal fun DetailsItem(
                                     playLabel = playLabel
                                 )
                                 if (trailerKey != null) TrailerItem(trailerKey = trailerKey)
+                                if (isDownloadConfigured && id > 0) {
+                                    DownloadItem(
+                                        title = DownloadTitle(
+                                            tmdbId = id,
+                                            isTvShow = type == "tv",
+                                            title = title,
+                                            year = releaseDate.year
+                                        ),
+                                        initialSeason = downloadSeason
+                                    )
+                                }
                             }
                             if (playCaption != null) {
                                 Text(

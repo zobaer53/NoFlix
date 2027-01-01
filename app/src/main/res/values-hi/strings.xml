@@ -255,4 +255,37 @@
     <string name="player_error_slow_message">प्लेयर धीमा जवाब दे रहा है। फिर कोशिश करें या अपना कनेक्शन जाँचें।</string>
     <string name="player_error_retry">फिर कोशिश करें</string>
     <string name="player_error_close">बंद करें</string>
+    <!-- Downloads -->
+    <string name="download">डाउनलोड करें</string>
+    <string name="download_beta">बीटा</string>
+    <string name="download_beta_note">डाउनलोड अभी बीटा में है और इस पर काम चल रहा है। कई लिंक अभी काम नहीं करते, इसलिए सिर्फ़ काम करने वाले लिंक दिखाए जाते हैं।</string>
+    <string name="download_checking">लिंक जाँचे जा रहे हैं…</string>
+    <string name="download_loading_episodes">एपिसोड लोड हो रहे हैं…</string>
+    <string name="download_none">अभी कोई डाउनलोड उपलब्ध नहीं है</string>
+    <string name="download_retry">फिर कोशिश करें</string>
+    <string name="download_started">डाउनलोड शुरू हो गया</string>
+    <string name="download_failed_start">डाउनलोड शुरू नहीं हो सका</string>
+    <string name="download_permission_needed">डाउनलोड सेव करने के लिए स्टोरेज की अनुमति दें।</string>
+    <string name="download_season">सीज़न %1$d</string>
+    <string name="download_choose_episode">कोई एपिसोड चुनें</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
+    <string name="download_change_episode">एपिसोड बदलें</string>
+    <string name="download_unknown_quality">अज्ञात क्वालिटी</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">प्लेबैक</string>
+    <string name="settings_server">सर्वर</string>
+    <string name="settings_server_summary">अगर कोई टाइटल न चले तो सर्वर 2 आज़माएँ</string>
+    <string name="settings_server_1">सर्वर 1</string>
+    <string name="settings_server_2">सर्वर 2</string>
+    <string name="player_try_server_1">सर्वर 1 आज़माएँ</string>
+    <string name="player_try_server_2">सर्वर 2 आज़माएँ</string>
+    <string name="player_stall_try_server_1">वीडियो नहीं चल रहा? सर्वर 1 आज़माएँ</string>
+    <string name="player_stall_try_server_2">वीडियो नहीं चल रहा? सर्वर 2 आज़माएँ</string>
+    <string name="player_stall_dismiss">हटाएँ</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">पिछली बार NoFlix अचानक बंद हो गया था। क्या क्रैश रिपोर्ट भेजें?</string>
+    <string name="crash_prompt_send">भेजें</string>
+    <string name="crash_prompt_dismiss">अभी नहीं</string>
 </resources>

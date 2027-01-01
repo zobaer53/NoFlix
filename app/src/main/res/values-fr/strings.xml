@@ -259,4 +259,37 @@
     <string name="player_error_slow_message">Le lecteur répond lentement. Réessayez ou vérifiez votre connexion.</string>
     <string name="player_error_retry">Réessayer</string>
     <string name="player_error_close">Fermer</string>
+    <!-- Downloads -->
+    <string name="download">Télécharger</string>
+    <string name="download_beta">Bêta</string>
+    <string name="download_beta_note">Les téléchargements sont en bêta et encore en cours de développement. Beaucoup de liens ne fonctionnent pas encore : seuls ceux qui marchent sont affichés.</string>
+    <string name="download_checking">Vérification des liens…</string>
+    <string name="download_loading_episodes">Chargement des épisodes…</string>
+    <string name="download_none">Aucun téléchargement disponible pour le moment</string>
+    <string name="download_retry">Réessayer</string>
+    <string name="download_started">Téléchargement lancé</string>
+    <string name="download_failed_start">Impossible de lancer le téléchargement</string>
+    <string name="download_permission_needed">Autorisez l\'accès au stockage pour enregistrer les téléchargements.</string>
+    <string name="download_season">Saison %1$d</string>
+    <string name="download_choose_episode">Choisissez un épisode</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
+    <string name="download_change_episode">Changer d\'épisode</string>
+    <string name="download_unknown_quality">Qualité inconnue</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Lecture</string>
+    <string name="settings_server">Serveur</string>
+    <string name="settings_server_summary">Essayez le Serveur 2 si un titre ne se lance pas</string>
+    <string name="settings_server_1">Serveur 1</string>
+    <string name="settings_server_2">Serveur 2</string>
+    <string name="player_try_server_1">Essayer le Serveur 1</string>
+    <string name="player_try_server_2">Essayer le Serveur 2</string>
+    <string name="player_stall_try_server_1">La vidéo ne démarre pas ? Essayez le Serveur 1</string>
+    <string name="player_stall_try_server_2">La vidéo ne démarre pas ? Essayez le Serveur 2</string>
+    <string name="player_stall_dismiss">Ignorer</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix s’est fermé de manière inattendue la dernière fois. Envoyer un rapport de plantage ?</string>
+    <string name="crash_prompt_send">Envoyer</string>
+    <string name="crash_prompt_dismiss">Plus tard</string>
 </resources>

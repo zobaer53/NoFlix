@@ -259,4 +259,37 @@
     <string name="player_error_slow_message">El reproductor responde con lentitud. Inténtalo de nuevo o revisa tu conexión.</string>
     <string name="player_error_retry">Reintentar</string>
     <string name="player_error_close">Cerrar</string>
+    <!-- Downloads -->
+    <string name="download">Descargar</string>
+    <string name="download_beta">Beta</string>
+    <string name="download_beta_note">Las descargas están en beta y aún en desarrollo. Muchos enlaces todavía no funcionan, así que solo se muestran los que sí.</string>
+    <string name="download_checking">Comprobando enlaces…</string>
+    <string name="download_loading_episodes">Cargando episodios…</string>
+    <string name="download_none">No hay ninguna descarga disponible ahora mismo</string>
+    <string name="download_retry">Reintentar</string>
+    <string name="download_started">Descarga iniciada</string>
+    <string name="download_failed_start">No se pudo iniciar la descarga</string>
+    <string name="download_permission_needed">Permite el acceso al almacenamiento para guardar las descargas.</string>
+    <string name="download_season">Temporada %1$d</string>
+    <string name="download_choose_episode">Elige un episodio</string>
+    <string name="download_episode_label">T%1$d · E%2$d</string>
+    <string name="download_change_episode">Cambiar episodio</string>
+    <string name="download_unknown_quality">Calidad desconocida</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Reproducción</string>
+    <string name="settings_server">Servidor</string>
+    <string name="settings_server_summary">Prueba el Servidor 2 si un título no se reproduce</string>
+    <string name="settings_server_1">Servidor 1</string>
+    <string name="settings_server_2">Servidor 2</string>
+    <string name="player_try_server_1">Probar Servidor 1</string>
+    <string name="player_try_server_2">Probar Servidor 2</string>
+    <string name="player_stall_try_server_1">¿No se reproduce? Prueba el Servidor 1</string>
+    <string name="player_stall_try_server_2">¿No se reproduce? Prueba el Servidor 2</string>
+    <string name="player_stall_dismiss">Descartar</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix se cerró inesperadamente la última vez. ¿Quieres enviar un informe del fallo?</string>
+    <string name="crash_prompt_send">Enviar</string>
+    <string name="crash_prompt_dismiss">Ahora no</string>
 </resources>

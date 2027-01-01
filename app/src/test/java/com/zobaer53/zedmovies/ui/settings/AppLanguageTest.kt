@@ -21,6 +21,13 @@ class AppLanguageTest {
     }
 
     @Test
+    fun `Indonesian matches both its new and old language code`() {
+        listOf("id", "in", "id-ID", "in-ID").forEach { tag ->
+            assertEquals(AppLanguage.Indonesian, AppLanguage.fromLanguageTags(tag))
+        }
+    }
+
+    @Test
     fun `unsupported languages are the system default`() {
         assertEquals(AppLanguage.System, AppLanguage.fromLanguageTags("de"))
     }
@@ -40,11 +47,14 @@ class AppLanguageTest {
         assertEquals("hi-IN", tmdbContentLanguage("hi", system))
         assertEquals("es-ES", tmdbContentLanguage("es", system))
         assertEquals("fr-FR", tmdbContentLanguage("fr", system))
+        assertEquals("id-ID", tmdbContentLanguage("id", system))
     }
 
     @Test
     fun `system default keeps the system's bare language code`() {
         assertEquals("bn", tmdbContentLanguage("", Locale.forLanguageTag("bn-BD")))
         assertEquals("en-US", tmdbContentLanguage("", Locale.ROOT))
+        @Suppress("DEPRECATION")
+        assertEquals("id", tmdbContentLanguage("", Locale("in", "ID")))
     }
 }

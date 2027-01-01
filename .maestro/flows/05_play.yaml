@@ -13,10 +13,9 @@ name: 05_play
 - extendedWaitUntil:
     visible: "Overview"
     timeout: 20000
-# Only the play icon is clickable (its content description is "Rating").
 - assertVisible: "Play"
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 - extendedWaitUntil:
     notVisible: "Overview"
@@ -40,7 +39,7 @@ name: 05_play
     timeout: 15000
 # Second load: the filter lists downloaded during the first one are installed now.
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 - extendedWaitUntil:
     notVisible: "Overview"

@@ -2,6 +2,7 @@ package com.zobaer53.zedmovies
 
 import android.app.Application
 import android.util.Log
+import com.zobaer53.zedmovies.crash.CrashRecorder
 import com.zobaer53.zedmovies.data.backup.BackupAutoExporter
 import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
@@ -20,6 +21,8 @@ class zedMoviesApplication : Application() {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
+        // First, so a crash anywhere after this is written down.
+        CrashRecorder.install(this)
         super.onCreate()
         // Built and started off the main thread: the first DataStore/Room reads happen there.
         appScope.launch {
