@@ -11,11 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.edsuns.adfilter.AdFilter
 
@@ -48,31 +53,52 @@ class WebViewActivity : ComponentActivity()  {
         }
         val filter = AdFilter.create(this)
         val type = intent.getStringExtra("type") ?: ""
+        val requestedServer = intent.getStringExtra(EXTRA_SERVER)
+            ?.let { name -> StreamServer.entries.firstOrNull { it.name == name } }
         setContent {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
-                // A TV show the user has watched opens at its last watched episode.
-                val streamUrl by produceState<String?>(initialValue = null) {
-                    val resume = if (type.trim().lowercase() == "tv") {
-                        viewModel.getLastWatchedEpisode(tmdbId)
-                    } else {
-                        null
-                    }
-                    value = buildStreamUrl(tmdbId, type, resume)
+                // The requested server, else the saved one. Switching it in the player only
+                // lasts for this playback: the setting isn't changed.
+                var chosen by rememberSaveable { mutableStateOf(requestedServer) }
+                val server by produceState<StreamServer?>(initialValue = null, chosen) {
+                    value = availableStreamServer(chosen ?: viewModel.getSavedServer())
                 }
-                streamUrl?.let { url ->
-                    VideoWebView(
-                        url = url,
-                        tmdbId = tmdbId,
-                        lifecycleOwner = this,
-                        onEpisodeOpened = viewModel::onEpisodeOpened,
-                        onWatchProgress = viewModel::onSiteWatchProgress
-                    )
+                server?.let { playing ->
+                    key(playing) {
+                        // A TV show the user has watched opens at its last watched episode.
+                        val streamUrl by produceState<String?>(initialValue = null) {
+                            val resume = if (type.trim().lowercase() == "tv") {
+                                viewModel.getLastWatchedEpisode(tmdbId)
+                            } else {
+                                null
+                            }
+                            value = playing.buildUrl(tmdbId, type, resume)
+                        }
+                        streamUrl?.let { url ->
+                            VideoWebView(
+                                url = url,
+                                tmdbId = tmdbId,
+                                lifecycleOwner = this,
+                                server = playing,
+                                onSwitchServer = if (isAltStreamConfigured) {
+                                    { chosen = playing.other }
+                                } else {
+                                    null
+                                },
+                                onEpisodeOpened = viewModel::onEpisodeOpened,
+                                onWatchProgress = viewModel::onSiteWatchProgress
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+
+/** Optional extra: the [StreamServer] name to play from, overriding the saved setting. */
+private const val EXTRA_SERVER = "server"

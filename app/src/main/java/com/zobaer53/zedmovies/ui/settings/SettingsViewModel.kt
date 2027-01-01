@@ -5,12 +5,14 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zobaer53.zedmovies.domain.model.settings.BackupResult
+import com.zobaer53.zedmovies.domain.model.settings.StreamServer
 import com.zobaer53.zedmovies.domain.model.settings.ThemeMode
 import com.zobaer53.zedmovies.domain.model.update.AppUpdateError
 import com.zobaer53.zedmovies.domain.model.update.AppUpdateState
 import com.zobaer53.zedmovies.domain.repository.AppUpdateRepository
 import com.zobaer53.zedmovies.domain.repository.AppearanceRepository
 import com.zobaer53.zedmovies.domain.repository.BackupRepository
+import com.zobaer53.zedmovies.domain.repository.StreamServerRepository
 import com.zobaer53.zedmovies.ui.smallcomponent.common.EventHandler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -24,7 +26,8 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val appearanceRepository: AppearanceRepository,
     private val backupRepository: BackupRepository,
-    private val appUpdateRepository: AppUpdateRepository
+    private val appUpdateRepository: AppUpdateRepository,
+    private val streamServerRepository: StreamServerRepository
 ) : ViewModel(), EventHandler<SettingsEvent> {
     private val _uiState = MutableStateFlow(
         SettingsUiState(language = AppLanguage.fromLanguageTags(currentLanguageTags()))
@@ -32,6 +35,11 @@ class SettingsViewModel @Inject constructor(
     val uiState = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            streamServerRepository.server.collect { server ->
+                _uiState.update { it.copy(server = server) }
+            }
+        }
         viewModelScope.launch {
             appearanceRepository.settings.collect { appearance ->
                 _uiState.update { it.copy(appearance = appearance) }
@@ -53,6 +61,7 @@ class SettingsViewModel @Inject constructor(
         is SettingsEvent.SelectThemeMode -> onSelectThemeMode(event.mode)
         is SettingsEvent.SelectBackground -> onSelectBackground(event.index, event.darkTheme)
         is SettingsEvent.SelectLanguage -> onSelectLanguage(event.language)
+        is SettingsEvent.SelectServer -> onSelectServer(event.server)
         SettingsEvent.RefreshLanguage -> _uiState.update {
             it.copy(language = AppLanguage.fromLanguageTags(currentLanguageTags()))
         }
@@ -80,6 +89,10 @@ class SettingsViewModel @Inject constructor(
                 appearanceRepository.setLightBackground(index)
             }
         }
+    }
+
+    private fun onSelectServer(server: StreamServer) {
+        viewModelScope.launch { streamServerRepository.setServer(server) }
     }
 
     // AppCompat stores the choice (also below API 33) and recreates the activity in the new

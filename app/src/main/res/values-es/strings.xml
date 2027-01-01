@@ -273,4 +273,16 @@
     <string name="download_episode_label">T%1$d · E%2$d</string>
     <string name="download_change_episode">Cambiar episodio</string>
     <string name="download_unknown_quality">Calidad desconocida</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Reproducción</string>
+    <string name="settings_server">Servidor</string>
+    <string name="settings_server_summary">Prueba el Servidor 2 si un título no se reproduce</string>
+    <string name="settings_server_1">Servidor 1</string>
+    <string name="settings_server_2">Servidor 2</string>
+    <string name="player_try_server_1">Probar Servidor 1</string>
+    <string name="player_try_server_2">Probar Servidor 2</string>
+    <string name="player_stall_try_server_1">¿No se reproduce? Prueba el Servidor 1</string>
+    <string name="player_stall_try_server_2">¿No se reproduce? Prueba el Servidor 2</string>
+    <string name="player_stall_dismiss">Descartar</string>
 </resources>

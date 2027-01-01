@@ -272,4 +272,16 @@
     <string name="download_episode_label">S%1$d · E%2$d</string>
     <string name="download_change_episode">Change episode</string>
     <string name="download_unknown_quality">Unknown quality</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Playback</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_server_summary">Try Server 2 if a title won\'t play</string>
+    <string name="settings_server_1">Server 1</string>
+    <string name="settings_server_2">Server 2</string>
+    <string name="player_try_server_1">Try Server 1</string>
+    <string name="player_try_server_2">Try Server 2</string>
+    <string name="player_stall_try_server_1">Not playing? Try Server 1</string>
+    <string name="player_stall_try_server_2">Not playing? Try Server 2</string>
+    <string name="player_stall_dismiss">Dismiss</string>
 </resources>

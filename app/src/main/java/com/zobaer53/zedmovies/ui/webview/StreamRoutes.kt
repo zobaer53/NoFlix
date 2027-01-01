@@ -46,9 +46,9 @@ fun buildStreamEpisodeUrl(episode: StreamEpisode): String {
 fun buildStreamShowUrl(tvShowId: Int, season: Int? = null): String =
     "$STREAM_BASE_URL/tv/$tvShowId" + if (season != null) "?season=$season" else ""
 
-/** The episode a stream-site URL plays, or null for any other page. */
+/** The episode a player URL of either server plays, or null for any other page. */
 fun parseStreamEpisode(url: String?): StreamEpisode? {
-    val path = streamSitePath(url) ?: return null
+    val path = streamSitePath(url) ?: return parseAltStreamEpisode(url)
     val (id, season, episode) = EpisodePath.matchEntire(path)?.destructured ?: return null
     return StreamEpisode(
         tvShowId = id.toIntOrNull()?.takeIf { it > 0 } ?: return null,
