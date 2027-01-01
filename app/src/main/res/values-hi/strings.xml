@@ -257,6 +257,8 @@
     <string name="player_error_close">बंद करें</string>
     <!-- Downloads -->
     <string name="download">डाउनलोड करें</string>
+    <string name="download_beta">बीटा</string>
+    <string name="download_beta_note">डाउनलोड अभी बीटा में है और इस पर काम चल रहा है। कई लिंक अभी काम नहीं करते, इसलिए सिर्फ़ काम करने वाले लिंक दिखाए जाते हैं।</string>
     <string name="download_checking">लिंक जाँचे जा रहे हैं…</string>
     <string name="download_loading_episodes">एपिसोड लोड हो रहे हैं…</string>
     <string name="download_none">अभी कोई डाउनलोड उपलब्ध नहीं है</string>

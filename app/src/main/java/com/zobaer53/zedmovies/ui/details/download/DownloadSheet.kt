@@ -1,6 +1,7 @@
 package com.zobaer53.zedmovies.ui.details.download
 
 import android.widget.Toast
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -81,14 +83,27 @@ internal fun DownloadSheet(
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(horizontal = zedMoviesTheme.spacing.extraMedium)) {
-                Text(
-                    text = stringResource(id = R.string.download),
-                    style = zedMoviesTheme.typography.semiBold.h3
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(zedMoviesTheme.spacing.small)
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.download),
+                        style = zedMoviesTheme.typography.semiBold.h3
+                    )
+                    BetaBadge()
+                }
                 Text(
                     text = title.title,
                     style = zedMoviesTheme.typography.regular.h6,
                     color = zedMoviesTheme.colors.textSecondary
+                )
+                // Most links the download source lists don't work yet: say so up front.
+                Text(
+                    text = stringResource(id = R.string.download_beta_note),
+                    style = zedMoviesTheme.typography.regular.h6,
+                    color = zedMoviesTheme.colors.textSecondary,
+                    modifier = Modifier.padding(top = zedMoviesTheme.spacing.small)
                 )
             }
             Spacer(modifier = Modifier.height(zedMoviesTheme.spacing.small))
@@ -310,6 +325,18 @@ private fun Options(
             }
         }
     }
+}
+
+@Composable
+private fun BetaBadge() {
+    Text(
+        text = stringResource(id = R.string.download_beta),
+        style = zedMoviesTheme.typography.semiBold.h6,
+        color = zedMoviesTheme.colors.accent,
+        modifier = Modifier
+            .border(1.dp, zedMoviesTheme.colors.accent, RoundedCornerShape(50))
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+    )
 }
 
 private val ProgressSize = 32.dp

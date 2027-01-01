@@ -260,6 +260,8 @@
     <string name="player_error_close">Close</string>
     <!-- Downloads -->
     <string name="download">Download</string>
+    <string name="download_beta">Beta</string>
+    <string name="download_beta_note">Downloads are in beta and still a work in progress. Many links don\'t work yet, so only working ones are shown.</string>
     <string name="download_checking">Checking links…</string>
     <string name="download_loading_episodes">Loading episodes…</string>
     <string name="download_none">No download available right now</string>

@@ -261,6 +261,8 @@
     <string name="player_error_close">Fermer</string>
     <!-- Downloads -->
     <string name="download">Télécharger</string>
+    <string name="download_beta">Bêta</string>
+    <string name="download_beta_note">Les téléchargements sont en bêta et encore en cours de développement. Beaucoup de liens ne fonctionnent pas encore : seuls ceux qui marchent sont affichés.</string>
     <string name="download_checking">Vérification des liens…</string>
     <string name="download_loading_episodes">Chargement des épisodes…</string>
     <string name="download_none">Aucun téléchargement disponible pour le moment</string>

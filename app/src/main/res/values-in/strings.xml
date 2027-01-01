@@ -254,6 +254,8 @@
 
     <!-- Downloads -->
     <string name="download">Unduh</string>
+    <string name="download_beta">Beta</string>
+    <string name="download_beta_note">Unduhan masih beta dan dalam pengembangan. Banyak tautan belum berfungsi, jadi hanya yang berfungsi yang ditampilkan.</string>
     <string name="download_checking">Memeriksa tautan…</string>
     <string name="download_loading_episodes">Memuat episode…</string>
     <string name="download_none">Belum ada unduhan yang tersedia</string>

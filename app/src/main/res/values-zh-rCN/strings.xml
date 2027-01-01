@@ -253,6 +253,8 @@
     <string name="player_error_close">关闭</string>
     <!-- Downloads -->
     <string name="download">下载</string>
+    <string name="download_beta">测试版</string>
+    <string name="download_beta_note">下载功能仍处于测试阶段，正在完善中。许多链接暂时无法使用，因此只显示可用的链接。</string>
     <string name="download_checking">正在检查链接…</string>
     <string name="download_loading_episodes">正在加载剧集…</string>
     <string name="download_none">目前没有可用的下载</string>
