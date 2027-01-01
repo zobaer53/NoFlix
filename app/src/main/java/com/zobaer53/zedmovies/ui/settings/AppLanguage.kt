@@ -23,7 +23,12 @@ enum class AppLanguage(
     ),
     Hindi(tag = "hi", nameResourceId = R.string.language_native_hindi, tmdbLanguage = "hi-IN"),
     Spanish(tag = "es", nameResourceId = R.string.language_native_spanish, tmdbLanguage = "es-ES"),
-    French(tag = "fr", nameResourceId = R.string.language_native_french, tmdbLanguage = "fr-FR");
+    French(tag = "fr", nameResourceId = R.string.language_native_french, tmdbLanguage = "fr-FR"),
+    Indonesian(
+        tag = "id",
+        nameResourceId = R.string.language_native_indonesian,
+        tmdbLanguage = "id-ID"
+    );
 
     companion object {
         /** [languageTags]: AppCompatDelegate.getApplicationLocales().toLanguageTags(). */
@@ -45,4 +50,7 @@ enum class AppLanguage(
  */
 fun tmdbContentLanguage(languageTags: String, systemLocale: Locale): String =
     AppLanguage.fromLanguageTags(languageTags).tmdbLanguage
-        ?: systemLocale.language.ifEmpty { AppLanguage.English.tmdbLanguage!! }
+        ?: systemLocale.tmdbLanguageCode().ifEmpty { AppLanguage.English.tmdbLanguage!! }
+
+/** [Locale.getLanguage] can report Indonesian by its old code "in", which TMDB doesn't know. */
+fun Locale.tmdbLanguageCode(): String = if (language == "in") "id" else language

@@ -246,6 +246,7 @@
     <string name="language_native_hindi" translatable="false">हिन्दी</string>
     <string name="language_native_spanish" translatable="false">Español</string>
     <string name="language_native_french" translatable="false">Français</string>
+    <string name="language_native_indonesian" translatable="false">Bahasa Indonesia</string>
     <!-- Bug report e-mail: read by the developer, so kept in English. -->
     <string name="bug_report_subject" translatable="false">NoFlix bug report (v%1$s)</string>
     <string name="bug_report_device_info" translatable="false">---\nDevice: %1$s %2$s\nAndroid: %3$s (API %4$d)\nApp: %5$s (%6$d)\nApp language: %7$s</string>
