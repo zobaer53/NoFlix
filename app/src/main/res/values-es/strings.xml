@@ -259,4 +259,18 @@
     <string name="player_error_slow_message">El reproductor responde con lentitud. Inténtalo de nuevo o revisa tu conexión.</string>
     <string name="player_error_retry">Reintentar</string>
     <string name="player_error_close">Cerrar</string>
+    <!-- Downloads -->
+    <string name="download">Descargar</string>
+    <string name="download_checking">Comprobando enlaces…</string>
+    <string name="download_loading_episodes">Cargando episodios…</string>
+    <string name="download_none">No hay ninguna descarga disponible ahora mismo</string>
+    <string name="download_retry">Reintentar</string>
+    <string name="download_started">Descarga iniciada</string>
+    <string name="download_failed_start">No se pudo iniciar la descarga</string>
+    <string name="download_permission_needed">Permite el acceso al almacenamiento para guardar las descargas.</string>
+    <string name="download_season">Temporada %1$d</string>
+    <string name="download_choose_episode">Elige un episodio</string>
+    <string name="download_episode_label">T%1$d · E%2$d</string>
+    <string name="download_change_episode">Cambiar episodio</string>
+    <string name="download_unknown_quality">Calidad desconocida</string>
 </resources>
