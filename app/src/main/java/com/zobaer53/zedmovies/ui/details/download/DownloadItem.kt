@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.zobaer53.zedmovies.BuildConfig
@@ -56,7 +57,7 @@ internal fun DownloadItem(
     Card(
         modifier = modifier
             .clip(zedMoviesTheme.shapes.small)
-            .clickable {
+            .clickable(role = Role.Button) {
                 // Below Android 10, saving into the shared Downloads folder needs a permission.
                 val needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
                     ContextCompat.checkSelfPermission(

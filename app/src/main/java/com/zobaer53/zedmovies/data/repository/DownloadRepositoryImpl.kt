@@ -11,6 +11,7 @@ import com.zobaer53.zedmovies.data.network.api.DownloadApi
 import com.zobaer53.zedmovies.data.network.api.service.TvShowService
 import com.zobaer53.zedmovies.domain.model.download.DownloadOption
 import com.zobaer53.zedmovies.domain.model.download.DownloadSeason
+import com.zobaer53.zedmovies.domain.model.download.DownloadStart
 import com.zobaer53.zedmovies.domain.model.download.DownloadTarget
 import com.zobaer53.zedmovies.domain.repository.DownloadRepository
 import com.zobaer53.zedmovies.ui.webview.streamSiteName
@@ -61,8 +62,14 @@ class DownloadRepositoryImpl @Inject constructor(
             is ZedMoviesResult.Loading -> ZedMoviesResult.loading()
         }
 
-    override fun startDownload(option: DownloadOption, fileName: String): Boolean =
-        fileDownloader.enqueue(option.url, fileName)
+    override suspend fun startDownload(option: DownloadOption, fileName: String): DownloadStart =
+        withContext(ioDispatcher) {
+            when {
+                !downloadApi.isStillDownloadable(option.url) -> DownloadStart.LinkDead
+                fileDownloader.enqueue(option.url, fileName) -> DownloadStart.Started
+                else -> DownloadStart.Failed
+            }
+        }
 
     private suspend fun List<DownloadOption>.probed(): List<DownloadOption> = coroutineScope {
         val permits = Semaphore(ParallelProbes)

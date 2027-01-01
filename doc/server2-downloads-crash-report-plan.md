@@ -92,7 +92,7 @@ like `STREAM_SITE_NAME`, only to strip it from text the download API returns.
   `*`). Links are direct file URLs (mkv/mp4), often tens of GB.
 - Not every link works: some answer 403 ("download quota exceeded") and some sit behind a
   Cloudflare browser check (HTML), which DownloadManager can't pass. So each link is **probed**
-  (`GET` with `Range: bytes=0-0`, ~8 s timeout, a few at a time) and only those answering
+  (plain `GET`, as DownloadManager sends it; only status and headers are read, ~8 s timeout, a few at a time) and only those answering
   200/206 with a non-HTML body are offered.
 - Shown per option: quality (2160p/1080p/…), size, and a few tags parsed from the name (HDR,
   DV, HEVC/x265, AVC, REMUX, WEB-DL, BluRay, audio such as Atmos/DTS). Never the raw `name`,

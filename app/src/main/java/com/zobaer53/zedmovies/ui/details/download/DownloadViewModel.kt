@@ -7,6 +7,7 @@ import com.zobaer53.zedmovies.data.download.episodeFileName
 import com.zobaer53.zedmovies.data.download.movieFileName
 import com.zobaer53.zedmovies.domain.model.download.DownloadOption
 import com.zobaer53.zedmovies.domain.model.download.DownloadSeason
+import com.zobaer53.zedmovies.domain.model.download.DownloadStart
 import com.zobaer53.zedmovies.domain.model.download.DownloadTarget
 import com.zobaer53.zedmovies.domain.usecase.GetDownloadOptionsUseCase
 import com.zobaer53.zedmovies.domain.usecase.GetDownloadSeasonsUseCase
@@ -32,7 +33,11 @@ data class DownloadUiState(
     val selectedSeason: Int? = null,
     /** The episode whose links are shown; null while choosing one. */
     val episode: Int? = null,
-    val links: DownloadLinksState = DownloadLinksState.Loading
+    val links: DownloadLinksState = DownloadLinksState.Loading,
+    /** The link being checked and handed to the downloader. */
+    val startingUrl: String? = null,
+    /** The outcome to tell the user about, until [DownloadViewModel.startHandled]. */
+    val start: DownloadStart? = null
 )
 
 sealed interface DownloadLinksState {
@@ -58,6 +63,7 @@ class DownloadViewModel @Inject constructor(
 
     private var title: DownloadTitle? = null
     private var job: Job? = null
+    private var startJob: Job? = null
 
     /** [initialSeason] is the season to preselect, the last watched one. */
     fun open(title: DownloadTitle, initialSeason: Int?) {
@@ -70,7 +76,10 @@ class DownloadViewModel @Inject constructor(
     /** Stops whatever is still loading or being checked. */
     fun close() {
         job?.cancel()
+        startJob?.cancel()
         title = null
+        // The next title must not open on this one's options.
+        _uiState.value = DownloadUiState()
     }
 
     fun selectSeason(season: Int) = _uiState.update { it.copy(selectedSeason = season) }
@@ -82,7 +91,10 @@ class DownloadViewModel @Inject constructor(
 
     fun changeEpisode() {
         job?.cancel()
-        _uiState.update { it.copy(episode = null, links = DownloadLinksState.ChooseEpisode) }
+        startJob?.cancel()
+        _uiState.update {
+            it.copy(episode = null, links = DownloadLinksState.ChooseEpisode, startingUrl = null)
+        }
     }
 
     fun retry() {
@@ -90,18 +102,34 @@ class DownloadViewModel @Inject constructor(
         if (title.isTvShow && _uiState.value.episode == null) loadSeasons() else loadOptions()
     }
 
-    /** False when the system's downloader can't take it. */
-    fun download(option: DownloadOption): Boolean {
-        val title = title ?: return false
+    /** One at a time; the outcome arrives in [DownloadUiState.start]. */
+    fun download(option: DownloadOption) {
+        val title = title ?: return
         val state = _uiState.value
+        if (state.startingUrl != null) return
         val fileName = if (title.isTvShow) {
-            val season = state.selectedSeason ?: return false
-            val episode = state.episode ?: return false
+            val season = state.selectedSeason ?: return
+            val episode = state.episode ?: return
             episodeFileName(title.title, season, episode, option.extension)
         } else {
             movieFileName(title.title, title.year, option.extension)
         }
-        return startDownload(option, fileName)
+        _uiState.update { it.copy(startingUrl = option.url, start = null) }
+        startJob = viewModelScope.launch {
+            val start = startDownload(option, fileName)
+            _uiState.update {
+                val links = if (start == DownloadStart.LinkDead) it.links.without(option) else it.links
+                it.copy(links = links, startingUrl = null, start = start)
+            }
+        }
+    }
+
+    fun startHandled() = _uiState.update { it.copy(start = null) }
+
+    private fun DownloadLinksState.without(option: DownloadOption): DownloadLinksState {
+        if (this !is DownloadLinksState.Options) return this
+        val left = options.filterNot { it.url == option.url }
+        return if (left.isEmpty()) DownloadLinksState.Unavailable else DownloadLinksState.Options(left)
     }
 
     private fun loadSeasons() {

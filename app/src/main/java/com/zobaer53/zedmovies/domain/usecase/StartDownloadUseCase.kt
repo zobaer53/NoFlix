@@ -7,5 +7,6 @@ import javax.inject.Inject
 class StartDownloadUseCase @Inject constructor(
     private val repository: DownloadRepository
 ) {
-    operator fun invoke(option: DownloadOption, fileName: String) = repository.startDownload(option, fileName)
+    suspend operator fun invoke(option: DownloadOption, fileName: String) =
+        repository.startDownload(option, fileName)
 }
