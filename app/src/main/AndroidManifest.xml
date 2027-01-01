@@ -7,6 +7,11 @@
          install apps (Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) before anything happens. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Saving a download into the shared Downloads folder; Android 10+ needs no permission. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <application
         android:name=".zedMoviesApplication"
         android:allowBackup="true"

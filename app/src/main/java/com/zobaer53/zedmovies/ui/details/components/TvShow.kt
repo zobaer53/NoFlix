@@ -44,7 +44,8 @@ internal fun TvShowDetailsItem(
             playLabel = lastWatchedEpisode?.let {
                 stringResource(id = R.string.continue_episode, it.season, it.episode)
             },
-            playCaption = lastWatchedEpisode?.resumeProgress()
+            playCaption = lastWatchedEpisode?.resumeProgress(),
+            downloadSeason = lastWatchedEpisode?.season
         )
     }
 }

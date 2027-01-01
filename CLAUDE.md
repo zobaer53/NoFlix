@@ -105,6 +105,10 @@ The details screen shows a "Trailer" chip next to Play when TMDB has a YouTube t
 
 Both library modules share the app's catalog versions (compileSdk 37, minSdk 26, Java 17) and have their own namespaces (AGP 9 requires unique package names). The vendored brave/ad-block C++ engine is deprecated upstream (successor: adblock-rust).
 
+### Downloads (Server 2)
+
+Hidden unless `ALT_DOWNLOAD_API_URL` is set. The details screen's Download chip (`ui/details/download/`; TV shows pick a season and episode first, season sizes from `TvShowService.getSeasons`) lists links from `data/network/api/DownloadApi.kt` (its own OkHttp client, never TMDB's). Many links are dead (quota, browser check), so each is probed with `Range: bytes=0-0` and only a 200/206 that is neither HTML nor JSON is offered. Never show the API's `name`, `source` or `provider`: labels are built in `data/download/DownloadLinks.kt` from the quality, a validated size and a fixed tag list, with Server 2's name stripped. `FileDownloader` saves with `DownloadManager` to `Downloads/NoFlix/` (`WRITE_EXTERNAL_STORAGE` up to API 28 only), sending the same User-Agent as the probe. Tests: `DownloadLinksTest`, `DownloadApiTest`.
+
 ### System bars
 
 `zedMoviesActivity` calls `enableEdgeToEdge()`, so bars are always transparent. `ui/SystemBarsAppearance.kt` only picks light or dark bar icons from a color's luminance (`appState.setSystemBarsColor(color)`, e.g. transparent with white icons on the details backdrop). Screens must apply window insets themselves.

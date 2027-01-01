@@ -258,4 +258,18 @@
     <string name="player_error_slow_message">The player is slow to respond. Try again, or check your connection.</string>
     <string name="player_error_retry">Try again</string>
     <string name="player_error_close">Close</string>
+    <!-- Downloads -->
+    <string name="download">Download</string>
+    <string name="download_checking">Checking links…</string>
+    <string name="download_loading_episodes">Loading episodes…</string>
+    <string name="download_none">No download available right now</string>
+    <string name="download_retry">Retry</string>
+    <string name="download_started">Download started</string>
+    <string name="download_failed_start">Couldn\'t start the download</string>
+    <string name="download_permission_needed">Allow storage access to save downloads.</string>
+    <string name="download_season">Season %1$d</string>
+    <string name="download_choose_episode">Choose an episode</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
+    <string name="download_change_episode">Change episode</string>
+    <string name="download_unknown_quality">Unknown quality</string>
 </resources>

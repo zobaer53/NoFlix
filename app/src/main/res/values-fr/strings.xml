@@ -259,4 +259,18 @@
     <string name="player_error_slow_message">Le lecteur répond lentement. Réessayez ou vérifiez votre connexion.</string>
     <string name="player_error_retry">Réessayer</string>
     <string name="player_error_close">Fermer</string>
+    <!-- Downloads -->
+    <string name="download">Télécharger</string>
+    <string name="download_checking">Vérification des liens…</string>
+    <string name="download_loading_episodes">Chargement des épisodes…</string>
+    <string name="download_none">Aucun téléchargement disponible pour le moment</string>
+    <string name="download_retry">Réessayer</string>
+    <string name="download_started">Téléchargement lancé</string>
+    <string name="download_failed_start">Impossible de lancer le téléchargement</string>
+    <string name="download_permission_needed">Autorisez l\'accès au stockage pour enregistrer les téléchargements.</string>
+    <string name="download_season">Saison %1$d</string>
+    <string name="download_choose_episode">Choisissez un épisode</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
+    <string name="download_change_episode">Changer d\'épisode</string>
+    <string name="download_unknown_quality">Qualité inconnue</string>
 </resources>

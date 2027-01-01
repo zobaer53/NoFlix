@@ -3,6 +3,7 @@ package com.zobaer53.zedmovies.data.network.api.service
 import com.zobaer53.zedmovies.data.common.result.ZedMoviesResult
 import com.zobaer53.zedmovies.data.network.model.response.TvShowResponseDto
 import com.zobaer53.zedmovies.data.network.model.tvshow.NetworkTvShowDetails
+import com.zobaer53.zedmovies.data.network.model.tvshow.NetworkTvShowSeasons
 import com.zobaer53.zedmovies.data.network.util.Constants.DEFAULT_PAGE
 import com.zobaer53.zedmovies.data.network.util.Constants.Discover
 import com.zobaer53.zedmovies.data.network.util.Constants.Fields.APPEND_TO_RESPONSE
@@ -70,6 +71,9 @@ interface TvShowService {
         @Query(LANGUAGE) language: String,
         @Query(INCLUDE_VIDEO_LANGUAGE) includeVideoLanguage: String
     ): ZedMoviesResult<NetworkTvShowDetails>
+
+    @GET(DETAILS_TV_SHOW)
+    suspend fun getSeasons(@Path(ID) id: Int): ZedMoviesResult<NetworkTvShowSeasons>
 
     @GET(SEARCH_TV_SHOW)
     suspend fun search(
