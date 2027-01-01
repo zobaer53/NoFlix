@@ -36,7 +36,8 @@ internal class SliderLevel(
     /** Whether the buttons still have somewhere to go. */
     val canGoUp: () -> Boolean,
     val canGoDown: () -> Boolean,
-    @DrawableRes val icon: (percent: Int) -> Int,
+    /** The drawable resource for a level (lint can't check @DrawableRes on a function type). */
+    val icon: (percent: Int) -> Int,
     @StringRes val upDescription: Int,
     @StringRes val downDescription: Int,
     @StringRes val levelDescription: Int
