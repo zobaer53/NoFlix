@@ -33,9 +33,8 @@ name: 08_resume_episode
     timeout: 20000
 - assertVisible: "Play"
 - assertNotVisible: "Continue.*"
-# Only the play icon is clickable (its content description is "Rating").
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 # Never opened: the show page. Pick Season 2, episode 3.
 - scrollUntilVisible:
@@ -97,7 +96,7 @@ name: 08_resume_episode
 - takeScreenshot: resume_details
 # Continue opens the episode player directly (not the show page with Season tabs).
 - tapOn:
-    text: "Rating"
+    text: "(Play|Continue.*)"
     above: "Overview"
 - extendedWaitUntil:
     notVisible: "Overview"

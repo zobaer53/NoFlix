@@ -7,10 +7,12 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -24,6 +26,8 @@ class DownloadApiTest {
     private lateinit var api: DownloadApi
     private lateinit var base: String
     private var range: String? = null
+    private val alternatingHits = AtomicInteger()
+    private val quotaHits = AtomicInteger()
 
     @Before
     fun setUp() {
@@ -32,9 +36,29 @@ class DownloadApiTest {
             this.executor = this@DownloadApiTest.executor
             createContext("/video") {
                 range = it.requestHeaders.getFirst("Range")
-                it.reply(206, "video/x-matroska", "x")
+                it.reply(200, "video/x-matroska", "x")
+            }
+            createContext("/range-only") {
+                if (it.requestHeaders.containsKey("Range")) {
+                    it.reply(206, "video/mp4", "x")
+                } else {
+                    it.reply(403, "video/mp4", "x")
+                }
+            }
+            createContext("/alternating") {
+                val refused = alternatingHits.getAndIncrement() % 2 == 0
+                it.reply(if (refused) 403 else 200, "video/mp4", "x")
+            }
+            createContext("/huge") {
+                // A file that would take far longer than the probe's timeout to read.
+                it.responseHeaders.add("Content-Type", "video/mp4")
+                it.sendResponseHeaders(200, 40L * 1024 * 1024 * 1024)
+                it.responseBody.write(1)
+                it.responseBody.flush()
+                Thread.sleep(5_000)
             }
             createContext("/quota") {
+                quotaHits.incrementAndGet()
                 it.reply(403, "application/json", """{"error":"download quota exceeded"}""")
             }
             createContext("/error-200") { it.reply(200, "application/json; charset=utf-8", "{}") }
@@ -55,7 +79,7 @@ class DownloadApiTest {
             start()
         }
         base = "http://127.0.0.1:${server.address.port}"
-        api = DownloadApi(base, probeTimeoutMillis = 1_000)
+        api = DownloadApi(base, probeTimeoutMillis = 1_000, retryDelayMillis = 10)
     }
 
     @After
@@ -65,9 +89,28 @@ class DownloadApiTest {
     }
 
     @Test
-    fun `accepts a partial video, asking for one byte`() = runBlocking {
+    fun `accepts a video answered to a plain GET, without reading it`() = runBlocking {
         assertTrue(api.isDownloadable("$base/video"))
-        assertEquals("bytes=0-0", range)
+        assertNull(range)
+        assertTrue(api.isDownloadable("$base/huge"))
+    }
+
+    @Test
+    fun `refuses a server that only answers range requests`() = runBlocking {
+        assertFalse(api.isDownloadable("$base/range-only"))
+        assertFalse(api.isStillDownloadable("$base/range-only"))
+    }
+
+    @Test
+    fun `tries again before a download`() = runBlocking {
+        assertTrue(api.isStillDownloadable("$base/alternating"))
+        assertEquals(2, alternatingHits.get())
+    }
+
+    @Test
+    fun `gives up on a dead link after three attempts`() = runBlocking {
+        assertFalse(api.isStillDownloadable("$base/quota"))
+        assertEquals(3, quotaHits.get())
     }
 
     @Test

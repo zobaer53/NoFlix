@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zobaer53.zedmovies.R
 import com.zobaer53.zedmovies.domain.model.download.DownloadOption
 import com.zobaer53.zedmovies.domain.model.download.DownloadSeason
+import com.zobaer53.zedmovies.domain.model.download.DownloadStart
 import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesCircularProgressIndicator
 import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesIcon
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
@@ -58,6 +59,18 @@ internal fun DownloadSheet(
     val close = {
         viewModel.close()
         onDismiss()
+    }
+
+    LaunchedEffect(uiState.start) {
+        val start = uiState.start ?: return@LaunchedEffect
+        val started = start == DownloadStart.Started
+        Toast.makeText(
+            context,
+            if (started) R.string.download_started else R.string.download_failed_start,
+            Toast.LENGTH_SHORT
+        ).show()
+        viewModel.startHandled()
+        if (started) close()
     }
 
     ModalBottomSheet(
@@ -115,15 +128,8 @@ internal fun DownloadSheet(
 
                 is DownloadLinksState.Options -> Options(
                     options = links.options,
-                    onClick = { option ->
-                        val started = viewModel.download(option)
-                        Toast.makeText(
-                            context,
-                            if (started) R.string.download_started else R.string.download_failed_start,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        if (started) close()
-                    }
+                    startingUrl = uiState.startingUrl,
+                    onClick = viewModel::download
                 )
 
                 DownloadLinksState.Unavailable -> Unavailable(onRetry = viewModel::retry)
@@ -252,14 +258,18 @@ private fun EpisodePicker(
 }
 
 @Composable
-private fun Options(options: List<DownloadOption>, onClick: (DownloadOption) -> Unit) {
+private fun Options(
+    options: List<DownloadOption>,
+    startingUrl: String?,
+    onClick: (DownloadOption) -> Unit
+) {
     LazyColumn {
         items(options, key = { it.url }) { option ->
             HorizontalDivider(color = zedMoviesTheme.colors.primaryVariant)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onClick(option) }
+                    .clickable(enabled = startingUrl == null) { onClick(option) }
                     .padding(
                         horizontal = zedMoviesTheme.spacing.extraMedium,
                         vertical = zedMoviesTheme.spacing.small

@@ -223,9 +223,9 @@
     <string name="update_checking">Memeriksa update…</string>
     <string name="update_available">Update tersedia · v%1$s</string>
     <string name="update_available_with_size">Update tersedia · v%1$s · %2$s</string>
-    <string name="update_download">Download</string>
-    <string name="update_downloading">Mendownload… %1$d%%</string>
-    <string name="update_downloading_unknown">Mendownload…</string>
+    <string name="update_download">Unduh</string>
+    <string name="update_downloading">Mengunduh… %1$d%%</string>
+    <string name="update_downloading_unknown">Mengunduh…</string>
     <string name="update_cancel">Batal</string>
     <string name="update_ready_to_install">Siap diinstal · v%1$s</string>
     <string name="update_install">Instal</string>
@@ -235,12 +235,12 @@
     <string name="update_error_not_found">Belum ada rilis yang dipublikasikan.</string>
     <string name="update_error_server">Tidak dapat menghubungi GitHub. Coba lagi nanti.</string>
     <string name="update_error_invalid_release">Rilis terbaru tidak memiliki APK yang dapat diinstal aplikasi ini.</string>
-    <string name="update_error_download">Download gagal. Coba lagi.</string>
-    <string name="update_error_storage">Penyimpanan kosong tidak cukup untuk download ini.</string>
+    <string name="update_error_download">Unduhan gagal. Coba lagi.</string>
+    <string name="update_error_storage">Penyimpanan kosong tidak cukup untuk unduhan ini.</string>
     <string name="update_install_permission">Izinkan NoFlix menginstal aplikasi, lalu ketuk Instal lagi.</string>
     <string name="update_install_settings_unavailable">Tidak dapat membuka setelan instalasi. Izinkan \"instal aplikasi tidak dikenal\" untuk NoFlix di setelan Android, lalu ketuk Instal lagi.</string>
     <string name="update_no_installer">Penginstal paket tidak ditemukan di perangkat ini.</string>
-    <string name="update_download_missing">File yang didownload sudah tidak ada. Download lagi.</string>
+    <string name="update_download_missing">File yang diunduh sudah tidak ada. Unduh lagi.</string>
     <string name="update_badge">Update tersedia</string>
     <string name="bug_report_template">Apa yang terjadi?\n\n\nLangkah untuk mengulanginya:\n1.\n2.\n3.</string>
     <string name="player_error_no_internet_title">Tidak ada koneksi internet</string>
@@ -263,7 +263,7 @@
     <string name="download_permission_needed">Izinkan akses penyimpanan untuk menyimpan unduhan.</string>
     <string name="download_season">Musim %1$d</string>
     <string name="download_choose_episode">Pilih episode</string>
-    <string name="download_episode_label">M%1$d · E%2$d</string>
+    <string name="download_episode_label">S%1$d · E%2$d</string>
     <string name="download_change_episode">Ganti episode</string>
     <string name="download_unknown_quality">Kualitas tidak diketahui</string>
 

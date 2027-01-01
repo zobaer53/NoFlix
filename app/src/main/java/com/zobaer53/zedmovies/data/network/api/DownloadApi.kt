@@ -10,6 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -27,7 +28,8 @@ internal val DownloadUserAgent = "NoFlix/${BuildConfig.VERSION_NAME}"
 @Singleton
 class DownloadApi internal constructor(
     private val baseUrl: String,
-    probeTimeoutMillis: Long
+    probeTimeoutMillis: Long,
+    private val retryDelayMillis: Long = RetryDelayMillis
 ) {
     @Inject
     constructor() : this(BuildConfig.ALT_DOWNLOAD_API_URL, ProbeTimeoutMillis)
@@ -64,16 +66,35 @@ class DownloadApi internal constructor(
         }
     }
 
-    /** Whether [url] hands out a file: asks for its first byte, following redirects. */
+    /**
+     * Whether [url] hands out a file. Sends what DownloadManager sends first, a plain GET: some
+     * servers answer a range request differently (206 to it, 403 to the whole file). Only the
+     * status and headers are read, then the request is cancelled so the file isn't fetched.
+     */
     internal suspend fun isDownloadable(url: String): Boolean = try {
-        val request = Request.Builder().url(url).header("Range", "bytes=0-0").build()
-        probeClient.newCall(request).await { response ->
+        val request = Request.Builder()
+            .url(url)
+            // DownloadManager's; OkHttp would otherwise ask for gzip.
+            .header("Accept-Encoding", "identity")
+            .build()
+        val call = probeClient.newCall(request)
+        call.await { response ->
             isFileResponse(response.code, response.header("Content-Type"))
+                .also { call.cancel() }
         }
     } catch (_: IOException) {
         false
     } catch (_: IllegalArgumentException) {
         false
+    }
+
+    /** [isDownloadable] again before a download: some links only answer every other time. */
+    internal suspend fun isStillDownloadable(url: String): Boolean {
+        repeat(DownloadProbeAttempts) { attempt ->
+            if (attempt > 0) delay(retryDelayMillis)
+            if (isDownloadable(url)) return true
+        }
+        return false
     }
 }
 
@@ -105,3 +126,5 @@ private suspend fun <T> Call.await(read: (Response) -> T): T =
 
 private const val ProbeTimeoutMillis = 8_000L
 private const val ListTimeoutSeconds = 60L
+private const val DownloadProbeAttempts = 3
+private const val RetryDelayMillis = 1_000L

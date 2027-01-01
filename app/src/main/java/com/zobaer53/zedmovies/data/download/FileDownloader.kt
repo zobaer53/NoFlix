@@ -19,6 +19,7 @@ class FileDownloader @Inject constructor(
             .setTitle(fileName)
             // The same identity the link was probed with.
             .addRequestHeader("User-Agent", DownloadUserAgent)
+            .setAllowedOverRoaming(false)
             .setNotificationVisibility(
                 DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
             )

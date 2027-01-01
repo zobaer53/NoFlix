@@ -14,8 +14,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.zobaer53.zedmovies.ui.designsystem.component.zedMoviesIcon
 import com.zobaer53.zedmovies.ui.designsystem.theme.zedMoviesTheme
@@ -33,10 +35,29 @@ fun RatingItem(
     playLabel: String? = null
 ) {
     val context = LocalContext.current
+    // Rating 0 turns this into the Play button: the details screen's main action. Feed cards of
+    // unrated titles look the same but have no id to play.
+    val shape = zedMoviesTheme.shapes.small
+    // Not Card(onClick): that enforces a 48dp touch target and would sit taller than the chips
+    // next to it.
+    val playModifier = if (rating == 0.0 && tmdbId > 0) {
+        Modifier
+            .clip(shape)
+            .clickable(role = Role.Button) {
+                val intent = Intent(context, WebViewActivity::class.java).apply {
+                    putExtra("movieName", title)
+                    putExtra("movieYear", releaseDate)
+                    putExtra("type", type)
+                    putExtra("tmdbId", tmdbId)
+                }
+                context.startActivity(intent)
+            }
+    } else {
+        Modifier
+    }
     Card(
-        modifier = modifier,
-        shape = zedMoviesTheme.shapes.small,
-        // Rating 0 turns this into the Play button: the details screen's main action.
+        modifier = modifier.then(playModifier),
+        shape = shape,
         colors = if (rating == 0.0) {
             CardDefaults.cardColors(
                 containerColor = zedMoviesTheme.colors.accent,
@@ -57,20 +78,10 @@ fun RatingItem(
         ) {
             if(rating == 0.0){
                 zedMoviesIcon(
-                    modifier = Modifier.size(RatingIconSize)
-                        .clickable{
-                            /*Toast.makeText(context,"clicked", Toast.LENGTH_LONG).show()*/
-                            val intent = Intent(context, WebViewActivity::class.java).apply {
-                                putExtra("movieName", title)
-                                putExtra("movieYear", releaseDate)
-                                putExtra("type", type)
-                                putExtra("tmdbId", tmdbId)
-                            }
-                            context.startActivity(intent)
-
-                        },
+                    modifier = Modifier.size(RatingIconSize),
                     iconResourceId = R.drawable.ic_play,
-                    contentDescription = stringResource(id = R.string.rating)
+                    // The label next to it names the button.
+                    contentDescription = null
                 )
                 Spacer(modifier = Modifier.width(zedMoviesTheme.spacing.extraSmall))
                 Text(
