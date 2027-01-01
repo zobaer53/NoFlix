@@ -45,7 +45,7 @@ class CrashReportTest {
             "peer 10.0.0.1:8080 and [2001:db8::1]:443",
             "proxy.thing.net:3128",
             "blocked by fakesite.example",
-            "mirror FakeSite.to and www.fakesite.co.uk",
+            "mirror FakeSite.to and www.fakesite.co.uk and WWW.FAKESITE.CO.UK",
             "see dl.othername.test and v2.dl.othername.test."
         ).joinToString("\n")
 

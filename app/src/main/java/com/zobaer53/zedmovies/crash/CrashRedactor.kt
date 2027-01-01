@@ -61,10 +61,11 @@ internal class CrashRedactor(origins: List<String>, siteNames: List<String>) {
         if (labels.size == 1) return isName(labels[0])
         // Class and member names are mixed case and longer; source files aren't hosts.
         val tld = labels.last()
-        if (!Tld.matches(tld) || tld in SourceExtensions) return false
+        if (!Tld.matches(tld) || tld.lowercase() in SourceExtensions) return false
         val beforeTld = labels[labels.size - 2]
         return isName(beforeTld) ||
-            (beforeTld in SecondLevelDomains && labels.size > 2 && isName(labels[labels.size - 3]))
+            (beforeTld.lowercase() in SecondLevelDomains && labels.size > 2 &&
+                isName(labels[labels.size - 3]))
     }
 
     private fun isName(label: String) = names.any { label.equals(it, ignoreCase = true) }

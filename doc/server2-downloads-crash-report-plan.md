@@ -113,8 +113,9 @@ like `STREAM_SITE_NAME`, only to strip it from text the download API returns.
   exception handler that writes the stack trace (+ thread, time, app version, device) to
   `filesDir/crash/last_crash.txt`, then calls the previous handler.
 - On API 30+ also read `ActivityManager.getHistoricalProcessExitReasons`: native crashes, ANRs
-  and low-memory kills the handler can't see, with the trace stream where Android gives one
-  (ANR traces; tombstones on API 31+), trimmed. Only exits newer than the last one reported.
+  and low-memory kills the handler can't see, from the exit record (reason, status, importance,
+  memory, description) plus the trimmed trace for ANRs; native tombstones are binary protobuf
+  and aren't attached. Only exits newer than the last one reported.
 - URLs are redacted from anything saved (`https://…` becomes `<url>`), which also keeps the
   streaming hosts out of emails.
 - Next launch: a dialog "NoFlix closed unexpectedly last time. Send a crash report?" with

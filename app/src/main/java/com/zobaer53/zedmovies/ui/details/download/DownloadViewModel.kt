@@ -68,6 +68,8 @@ class DownloadViewModel @Inject constructor(
     /** [initialSeason] is the season to preselect, the last watched one. */
     fun open(title: DownloadTitle, initialSeason: Int?) {
         if (this.title == title) return
+        // A link still being checked belongs to the previous title.
+        startJob?.cancel()
         this.title = title
         _uiState.value = DownloadUiState(selectedSeason = initialSeason)
         if (title.isTvShow) loadSeasons() else loadOptions()

@@ -297,11 +297,16 @@ private fun Options(
                         )
                     }
                 }
-                zedMoviesIcon(
-                    modifier = Modifier.size(OptionIconSize),
-                    iconResourceId = R.drawable.ic_download,
-                    contentDescription = null
-                )
+                // Checking a link again can take several seconds: show which one.
+                if (option.url == startingUrl) {
+                    zedMoviesCircularProgressIndicator(modifier = Modifier.size(OptionIconSize))
+                } else {
+                    zedMoviesIcon(
+                        modifier = Modifier.size(OptionIconSize),
+                        iconResourceId = R.drawable.ic_download,
+                        contentDescription = null
+                    )
+                }
             }
         }
     }
