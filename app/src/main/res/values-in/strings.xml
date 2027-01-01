@@ -251,4 +251,36 @@
     <string name="player_error_slow_message">Pemutar lambat merespons. Coba lagi, atau periksa koneksi Anda.</string>
     <string name="player_error_retry">Coba lagi</string>
     <string name="player_error_close">Tutup</string>
+
+    <!-- Downloads -->
+    <string name="download">Unduh</string>
+    <string name="download_checking">Memeriksa tautan…</string>
+    <string name="download_loading_episodes">Memuat episode…</string>
+    <string name="download_none">Belum ada unduhan yang tersedia</string>
+    <string name="download_retry">Coba lagi</string>
+    <string name="download_started">Unduhan dimulai</string>
+    <string name="download_failed_start">Tidak dapat memulai unduhan</string>
+    <string name="download_permission_needed">Izinkan akses penyimpanan untuk menyimpan unduhan.</string>
+    <string name="download_season">Musim %1$d</string>
+    <string name="download_choose_episode">Pilih episode</string>
+    <string name="download_episode_label">M%1$d · E%2$d</string>
+    <string name="download_change_episode">Ganti episode</string>
+    <string name="download_unknown_quality">Kualitas tidak diketahui</string>
+
+    <!-- Server 2 -->
+    <string name="settings_section_playback">Pemutaran</string>
+    <string name="settings_server">Server</string>
+    <string name="settings_server_summary">Coba Server 2 jika judul tidak dapat diputar</string>
+    <string name="settings_server_1">Server 1</string>
+    <string name="settings_server_2">Server 2</string>
+    <string name="player_try_server_1">Coba Server 1</string>
+    <string name="player_try_server_2">Coba Server 2</string>
+    <string name="player_stall_try_server_1">Tidak terputar? Coba Server 1</string>
+    <string name="player_stall_try_server_2">Tidak terputar? Coba Server 2</string>
+    <string name="player_stall_dismiss">Tutup</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix tertutup tiba-tiba terakhir kali. Kirim laporan kerusakan?</string>
+    <string name="crash_prompt_send">Kirim</string>
+    <string name="crash_prompt_dismiss">Nanti saja</string>
 </resources>
