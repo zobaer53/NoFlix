@@ -4,9 +4,13 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.json.JSONObject
 
-/** Allowed origin rules for WebMessageListener and DocumentStartScript. */
+/**
+ * Allowed origin rules for WebMessageListener and DocumentStartScript: the site and the mirrors
+ * it redirects to. Origin rules can't wildcard a TLD, so a mirror on a TLD missing here gets no
+ * bridge and no document-start script (no early ad-script lock) at all.
+ */
 val STREAM_ALLOWED_ORIGIN_RULES: Set<String> =
-    setOf(STREAM_BASE_URL) + listOf("cc", "com", "xyz", "to", "net").flatMap { tld ->
+    setOf(STREAM_BASE_URL) + listOf("cc", "com", "xyz", "to", "net", "app").flatMap { tld ->
         listOf("https://$STREAM_SITE_NAME.$tld", "https://*.$STREAM_SITE_NAME.$tld")
     }
 
