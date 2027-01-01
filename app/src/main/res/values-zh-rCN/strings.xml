@@ -251,4 +251,8 @@
     <string name="player_error_slow_message">播放器响应缓慢，请重试或检查网络连接。</string>
     <string name="player_error_retry">重试</string>
     <string name="player_error_close">关闭</string>
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix 上次意外关闭了。要发送崩溃报告吗？</string>
+    <string name="crash_prompt_send">发送</string>
+    <string name="crash_prompt_dismiss">暂不</string>
 </resources>

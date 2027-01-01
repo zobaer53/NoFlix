@@ -257,4 +257,8 @@
     <string name="player_error_slow_message">The player is slow to respond. Try again, or check your connection.</string>
     <string name="player_error_retry">Try again</string>
     <string name="player_error_close">Close</string>
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix closed unexpectedly last time. Send a crash report?</string>
+    <string name="crash_prompt_send">Send</string>
+    <string name="crash_prompt_dismiss">Not now</string>
 </resources>

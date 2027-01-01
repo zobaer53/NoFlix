@@ -259,4 +259,8 @@
     <string name="player_error_slow_message">Le lecteur répond lentement. Réessayez ou vérifiez votre connexion.</string>
     <string name="player_error_retry">Réessayer</string>
     <string name="player_error_close">Fermer</string>
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix s’est fermé de manière inattendue la dernière fois. Envoyer un rapport de plantage ?</string>
+    <string name="crash_prompt_send">Envoyer</string>
+    <string name="crash_prompt_dismiss">Plus tard</string>
 </resources>

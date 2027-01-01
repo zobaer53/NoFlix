@@ -255,4 +255,8 @@
     <string name="player_error_slow_message">प्लेयर धीमा जवाब दे रहा है। फिर कोशिश करें या अपना कनेक्शन जाँचें।</string>
     <string name="player_error_retry">फिर कोशिश करें</string>
     <string name="player_error_close">बंद करें</string>
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">पिछली बार NoFlix अचानक बंद हो गया था। क्या क्रैश रिपोर्ट भेजें?</string>
+    <string name="crash_prompt_send">भेजें</string>
+    <string name="crash_prompt_dismiss">अभी नहीं</string>
 </resources>

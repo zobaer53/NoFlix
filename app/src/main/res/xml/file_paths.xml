@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the FileProvider behind installing an update may share: only the downloaded APKs in
-     cacheDir/updates (see UpdateCache), never other cached files. -->
+<!-- What the FileProvider may share: the downloaded update APKs in cacheDir/updates (see
+     UpdateCache) and the crash log in filesDir/crash, never other files. -->
 <paths>
     <cache-path
         name="updates"
         path="updates/" />
+    <!-- The crash log attached to a bug report e-mail (see CrashRecorder). -->
+    <files-path
+        name="crash"
+        path="crash/" />
 </paths>
