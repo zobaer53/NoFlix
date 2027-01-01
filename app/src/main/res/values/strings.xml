@@ -284,4 +284,9 @@
     <string name="player_stall_try_server_1">Not playing? Try Server 1</string>
     <string name="player_stall_try_server_2">Not playing? Try Server 2</string>
     <string name="player_stall_dismiss">Dismiss</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix closed unexpectedly last time. Send a crash report?</string>
+    <string name="crash_prompt_send">Send</string>
+    <string name="crash_prompt_dismiss">Not now</string>
 </resources>

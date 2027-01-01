@@ -64,6 +64,11 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.zobaer53.zedmovies.crash.CrashRecorder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.rememberCoroutineScope
 
 @Composable
 internal fun SettingsRoute(
@@ -380,14 +385,18 @@ private fun SupportSection(onShowMessage: (String) -> Unit) {
     val context = LocalContext.current
     val noEmailAppMessage = stringResource(id = R.string.settings_no_email_app, BUG_REPORT_EMAIL)
     val noBrowserMessage = stringResource(id = R.string.settings_no_browser)
+    val scope = rememberCoroutineScope()
     SettingsSection(title = stringResource(id = R.string.settings_section_support)) {
         SettingsItem(
             iconResourceId = R.drawable.ic_settings_bug,
             title = stringResource(id = R.string.settings_report_bug),
             summary = stringResource(id = R.string.settings_report_bug_summary),
             onClick = {
-                if (!context.sendBugReport()) {
-                    onShowMessage(noEmailAppMessage)
+                scope.launch {
+                    val crash = withContext(Dispatchers.IO) { CrashRecorder.recent(context) }
+                    if (!context.sendBugReport(crash)) {
+                        onShowMessage(noEmailAppMessage)
+                    }
                 }
             },
             trailing = { SettingsChevron() }

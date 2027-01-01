@@ -277,4 +277,9 @@
     <string name="player_stall_try_server_1">无法播放？试试服务器 1</string>
     <string name="player_stall_try_server_2">无法播放？试试服务器 2</string>
     <string name="player_stall_dismiss">忽略</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix 上次意外关闭了。要发送崩溃报告吗？</string>
+    <string name="crash_prompt_send">发送</string>
+    <string name="crash_prompt_dismiss">暂不</string>
 </resources>

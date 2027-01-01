@@ -285,4 +285,9 @@
     <string name="player_stall_try_server_1">¿No se reproduce? Prueba el Servidor 1</string>
     <string name="player_stall_try_server_2">¿No se reproduce? Prueba el Servidor 2</string>
     <string name="player_stall_dismiss">Descartar</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">NoFlix se cerró inesperadamente la última vez. ¿Quieres enviar un informe del fallo?</string>
+    <string name="crash_prompt_send">Enviar</string>
+    <string name="crash_prompt_dismiss">Ahora no</string>
 </resources>

@@ -281,4 +281,9 @@
     <string name="player_stall_try_server_1">वीडियो नहीं चल रहा? सर्वर 1 आज़माएँ</string>
     <string name="player_stall_try_server_2">वीडियो नहीं चल रहा? सर्वर 2 आज़माएँ</string>
     <string name="player_stall_dismiss">हटाएँ</string>
+
+    <!-- Crash reports -->
+    <string name="crash_prompt_message">पिछली बार NoFlix अचानक बंद हो गया था। क्या क्रैश रिपोर्ट भेजें?</string>
+    <string name="crash_prompt_send">भेजें</string>
+    <string name="crash_prompt_dismiss">अभी नहीं</string>
 </resources>
