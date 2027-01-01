@@ -49,6 +49,15 @@ fun parseAltStreamEpisode(url: String?): StreamEpisode? {
 }
 
 /**
+ * Whether [url] is Server 2's title page for [tmdbId] (`/movie/<id>-name` or `/series/<id>-name`,
+ * the name being optional), which is where its player's Back button leads.
+ */
+fun isAltStreamTitlePage(url: String?, tmdbId: Int): Boolean {
+    val path = altStreamPath(url) ?: return false
+    return AltTitlePath.matchEntire(path)?.groupValues?.get(1)?.toIntOrNull() == tmdbId
+}
+
+/**
  * The Server 2 player only shows the title it was opened for ([tmdbId]): its watch page. The
  * title page its Back button leads to, and everything else, is [StreamPageAccess.Blocked].
  */
@@ -64,5 +73,6 @@ fun altStreamPageAccess(url: String?, tmdbId: Int): StreamPageAccess {
 
 // Stricter than Server 1's: https only and no user info or port, as the app builds every URL.
 private val AltUrlParts = Regex("""https://([^/?#:@]+)([^?#]*)(?:[?#].*)?""")
+private val AltTitlePath = Regex("""/(?:movie|series)/(\d+)(?:-[^/]*)?/?""")
 private val AltMoviePath = Regex("""/watch/movie/(\d+)""")
 private val AltEpisodePath = Regex("""/watch/tv/(\d+)/(\d+)/(\d+)/?""")

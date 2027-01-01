@@ -94,13 +94,17 @@ private fun playerFrameScript(siteRules: Set<String>) = """
 
 // Declares notifyPlaybackActive(video), which tells the app that a video is really playing.
 private val NOTIFY_PLAYBACK_ACTIVE_FUNCTION = """
+  var lastPlaybackActive = 0;
   function notifyPlaybackActive(video) {
+    // timeupdate fires several times a second: the app needs no more than one report in 5 s.
+    if (Date.now() - lastPlaybackActive < 5000) return;
     if (!video || video.tagName !== 'VIDEO') return;
     var r = video.getBoundingClientRect();
     if (video.videoWidth > 0 && video.videoHeight > 0 && r.height > 50 && !video.paused && video.currentTime > 0) {
       try {
         var bridge = window.$STREAM_BRIDGE_NAME;
         if (bridge) {
+          lastPlaybackActive = Date.now();
           bridge.postMessage(JSON.stringify({
             type: 'playback_active',
             videoWidth: video.videoWidth,
@@ -292,8 +296,8 @@ $NOTIFY_PLAYBACK_ACTIVE_FUNCTION
 // three tagged nfx-hidden by the script below). The menu bar is a floating dock since the site's
 // late-2026 redesign (fixed, but no longer bottom-0); the app blocks the pages it leads to anyway.
 // On /watch/ and /embed/ pages the player is stretched over the whole viewport so the video plays
-// full screen. Tailwind's h-screen uses 100vh which collapses to 0 inside Compose-hosted WebViews,
-// so explicit 100% height and fixed inset pinning are required.
+// full screen, with explicit 100% height and fixed inset pinning rather than the site's vh-based
+// h-screen (which collapses to 0 in a wrap-content WebView, see WebView.kt).
 private const val STREAM_PAGE_CSS = """
 header.sticky.top-0,
 nav.fixed,
@@ -478,7 +482,7 @@ $NOTIFY_PLAYBACK_ACTIVE_FUNCTION
 // Server 2's watch page is the player. Hidden: what leads off the title, which is the button to
 // the title page ("View details") and the Watch Party (tagged nfx-hidden below, by its text). Its
 // Back button stays: the app closes the player on it. The player is pinned over the whole
-// screen, since viewport-height units collapse to 0 inside Compose-hosted WebViews.
+// screen.
 private const val ALT_STREAM_PAGE_CSS = """
 .player-root button[title="View details"],
 .nfx-hidden { display: none !important; }

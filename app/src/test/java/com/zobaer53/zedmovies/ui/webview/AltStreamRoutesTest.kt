@@ -94,6 +94,32 @@ class AltStreamRoutesTest {
     }
 
     @Test
+    fun `only this title's page counts as the player's Back button`() {
+        val titlePages = listOf(
+            "$ALT_STREAM_BASE_URL/movie/1396-a-title",
+            "$ALT_STREAM_BASE_URL/movie/1396",
+            "$ALT_STREAM_BASE_URL/series/1396-a-title/",
+            "$ALT_STREAM_BASE_URL/series/1396-a-title?x=1"
+        )
+        for (url in titlePages) assertTrue(url, isAltStreamTitlePage(url, 1396))
+
+        val others = listOf(
+            null,
+            "about:blank",
+            "$ALT_STREAM_BASE_URL/",
+            "$ALT_STREAM_BASE_URL/404",
+            "$ALT_STREAM_BASE_URL/movies",
+            "$ALT_STREAM_BASE_URL/series",
+            "$ALT_STREAM_BASE_URL/movie/550-another",
+            "$ALT_STREAM_BASE_URL/movie/13960-another",
+            "$ALT_STREAM_BASE_URL/person/1396",
+            "$ALT_STREAM_BASE_URL/watch/movie/1396",
+            "https://example.com/movie/1396-a-title"
+        )
+        for (url in others) assertFalse(url, isAltStreamTitlePage(url, 1396))
+    }
+
+    @Test
     fun `each server only accepts its own pages`() {
         val alt = "$ALT_STREAM_BASE_URL/watch/movie/550"
         val primary = "$STREAM_BASE_URL/embed/550"

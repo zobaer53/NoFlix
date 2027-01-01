@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -188,6 +189,8 @@ fun VideoWebView(
     // yet, the site sent the start page somewhere else, so there's nothing to play.
     fun leaveBlockedPage(view: WebView, blockedUrl: String) {
         if (BuildConfig.DEBUG) Log.d("NoFlixAdBlock", "blocked page $blockedUrl")
+        // Already given up on the page: emptying it below is reported here as well.
+        if (loadError == PlayerLoadError.Unavailable) return
         val now = SystemClock.elapsedRealtime()
         while (recentBlocks.isNotEmpty() && now - recentBlocks.first() > BLOCK_LOOP_WINDOW_MS) {
             recentBlocks.removeFirst()
@@ -198,10 +201,18 @@ fun VideoWebView(
         val isLooping = recentBlocks.size > MAX_BLOCKS_IN_WINDOW
         view.post {
             if (webView !== view) return@post
-            // Server 2's Back button leads to its title page: close the player, without showing it.
-            if (server == StreamServer.Alt && pageShown) {
-                view.visibility = View.INVISIBLE
-                activity?.finish()
+            if (server == StreamServer.Alt) {
+                if (pageShown && isAltStreamTitlePage(blockedUrl, tmdbId)) {
+                    // Its Back button: close the player, without showing the title page.
+                    view.visibility = View.INVISIBLE
+                    activity?.finish()
+                } else {
+                    // The site sent the player elsewhere (home, "not found"), as for a title it
+                    // doesn't have. Say so, and don't leave that page running behind the message.
+                    loadError = PlayerLoadError.Unavailable
+                    view.stopLoading()
+                    view.loadUrl("about:blank")
+                }
                 return@post
             }
             when {
@@ -275,15 +286,16 @@ fun VideoWebView(
     }
 
     // No video 25 s after a player page loaded: suggest the other server, once per playback.
-    LaunchedEffect(playerPageLoads) {
-        if (playerPageLoads == 0 || onSwitchServer == null) return@LaunchedEffect
+    // The banner can't be seen over full-screen video, so the wait starts again on leaving it.
+    LaunchedEffect(playerPageLoads, customView != null) {
+        if (playerPageLoads == 0 || onSwitchServer == null || customView != null) return@LaunchedEffect
         delay(STALL_LIMIT_MS)
         if (playbackStarted || stallPromptDone || loadError != null || !server.isWatchUrl(pageUrl)) {
             return@LaunchedEffect
         }
         // Server 1's embedded players (another company's frame) can't report playback.
         webView?.evaluateJavascript(EMBEDDED_PLAYER_CHECK) { embedded ->
-            if (embedded != "true" && !playbackStarted && !stallPromptDone) {
+            if (embedded != "true" && !playbackStarted && !stallPromptDone && customView == null) {
                 stallPromptDone = true
                 showStallPrompt = true
             }
@@ -335,6 +347,13 @@ fun VideoWebView(
                     WebView.setWebContentsDebuggingEnabled(true)
                 }
                 WebView(context).apply {
+                    // AndroidView's default is wrap-content, for which Chromium resolves CSS
+                    // viewport units (vh, dvh) to 0: Server 2's menus then collapse to nothing.
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+
                     // Setup AdblockAndroid for this WebView.
                     filter.setupWebView(this)
 
