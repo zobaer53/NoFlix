@@ -27,17 +27,17 @@
 
 ## What's new: should I update?
 
-> **Latest: [v3.2.0](https://github.com/zobaer53/NoFlix/releases/latest) (2 Jan 2027). Recommended for everyone.**
-> Adds Server 2 to try when a title won't play, downloads (beta), Indonesian, and a crash report you can send after an unexpected close.
+> **Latest: [v3.2.1](https://github.com/zobaer53/NoFlix/releases/latest) (2 Jan 2027). Recommended for everyone.**
+> Fixes a crash when a search found no movies or no TV shows. Since 3.2.0: Server 2 to try when a title won't play, downloads (beta), Indonesian, and a crash report you can send after an unexpected close.
 > [Download the APK](https://github.com/zobaer53/NoFlix/releases/latest/download/NoFlix.apk) and install it over your current version. Your watchlist and history are kept.
 
 | Version | Released | What changed | Should you update? |
 | --- | --- | --- | --- |
-| **3.2.0** | 2 Jan 2027 | **New:** Server 2, a second source for when a title won't play. Pick it in Settings, or tap "Try Server 2" on the player's error message or its "Not playing?" banner. **New (beta):** download movies and episodes from the details screen. It's a work in progress: many links don't work yet, so only working ones are offered. **New:** Indonesian. **New:** after an unexpected close, NoFlix offers to e-mail a crash report (also in Settings > Report a bug). **Fix:** the "Resume at …" position on the details screen updates again, and tapping the word Play opens the player. | ✅ **Yes**, everyone |
-| 3.1.3 | 28 Dec 2026 | **Fix:** when the player can't load (no internet, server problem, very slow), it shows a clear message with a Try again button and reloads by itself when your connection is back. TV show pages that looked stuck on loading open normally. **Fix:** Search opens on the Movies or Tv Shows tab that matches your title, so a TV show no longer looks missing. | Update to 3.2.0 |
-| 3.1.2 | 14 Dec 2026 | **Fix:** betting and other ad pop-ups could still appear on the player and TV show pages. **New:** brightness and volume sliders in the player. The update check no longer runs into GitHub's hourly limit. | Update to 3.2.0 |
+| **3.2.1** | 2 Jan 2027 | **Fix:** the app no longer closes when a search finds no movies or no TV shows. | ✅ **Yes**, everyone |
+| 3.2.0 | 2 Jan 2027 | **New:** Server 2, a second source for when a title won't play. Pick it in Settings, or tap "Try Server 2" on the player's error message or its "Not playing?" banner. **New (beta):** download movies and episodes from the details screen. It's a work in progress: many links don't work yet, so only working ones are offered. **New:** Indonesian. **New:** after an unexpected close, NoFlix offers to e-mail a crash report (also in Settings > Report a bug). **Fix:** the "Resume at …" position on the details screen updates again, and tapping the word Play opens the player. | Update to 3.2.1 |
+| 3.1.3 | 28 Dec 2026 | **Fix:** when the player can't load (no internet, server problem, very slow), it shows a clear message with a Try again button and reloads by itself when your connection is back. TV show pages that looked stuck on loading open normally. **Fix:** Search opens on the Movies or Tv Shows tab that matches your title, so a TV show no longer looks missing. | Update to 3.2.1 |
 
-Older versions are on the [Releases page](https://github.com/zobaer53/NoFlix/releases). Still on **2.0.2 or older**? It's signed with an old key: ⚠️ uninstall it first, then install 3.2.0 (Android can't update across keys).
+Older versions are on the [Releases page](https://github.com/zobaer53/NoFlix/releases). Still on **2.0.2 or older**? It's signed with an old key: ⚠️ uninstall it first, then install 3.2.1 (Android can't update across keys).
 
 ## What is NoFlix?
 

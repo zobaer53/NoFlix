@@ -173,8 +173,9 @@ private fun SearchScreen(
                     }.first { it }
                     suggestedSearchTab(
                         query = uiState.query,
-                        topMovie = searchMovies.peek(0)?.title,
-                        topTvShow = searchTvShows.peek(0)?.name,
+                        // A search can have no results, where peek(0) would throw.
+                        topMovie = searchMovies.itemSnapshotList.firstOrNull()?.title,
+                        topTvShow = searchTvShows.itemSnapshotList.firstOrNull()?.name,
                         current = MediaTab.values()[pagerState.currentPage]
                     )?.let { pagerState.animateScrollToPage(it.ordinal) }
                 }

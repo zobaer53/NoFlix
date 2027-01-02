@@ -11,6 +11,15 @@ name: 03_search
     visible: "Discover"
     timeout: 20000
 - tapOn: "search place holder"
+# A search with no results used to crash the app (the tab suggestion read the first result).
+- inputText: "qzxvwkjq"
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: search_no_results
+- assertVisible: "Tv Shows"
+# The query is still in the field, so the app is still on this search; tapping it brings focus back.
+- tapOn: "qzxvwkjq"
 # Maestro's inputText occasionally doubles the first key ("BBatman"), so clear and retype on a miss.
 - retry:
     maxRetries: 2
